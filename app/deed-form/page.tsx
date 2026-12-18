@@ -26,6 +26,7 @@ const DOC_OPTIONS = [
   "Agreement to Sell (Registered)",
   "MOU",
   "Cancellation Deed",
+  "Stamp Duty",
 ];
 function isATS(doc: string) {
   return (
@@ -55,6 +56,56 @@ const CANCEL_DOC_OPTIONS = [
   "Sale Deed",
   "MOU",
 ];
+
+/*
+ * "Stamp Duty" is a request for the office to work out stamp duty and
+ * registration fee on a document. It is intake only: no Aadhaar / PAN, no
+ * witnesses, no payment schedule, and no figure is shown here because the
+ * form cannot know the jantri value.
+ */
+const STAMP = "Stamp Duty";
+function isStampDuty(doc: string) {
+  return doc === STAMP;
+}
+const STAMP_BANAKHAT = "Agreement to Sell (Banakhat)";
+const STAMP_SIGNED_YES = "Already signed";
+const STAMP_DOC_OPTIONS = [
+  "Sale Deed",
+  STAMP_BANAKHAT,
+  "Power of Attorney to Sell",
+  "Gift Deed",
+  "Release / Hakk Kami",
+  "Partition Deed",
+  "Other",
+];
+const STAMP_SIGNED_OPTIONS = ["Not yet signed", STAMP_SIGNED_YES];
+const STAMP_PROPERTY_OPTIONS = [
+  "Agricultural Land",
+  "N.A. Plot",
+  "Flat / Apartment",
+  "Shop / Office",
+  "House / Bungalow",
+  "Industrial",
+];
+/** Property types that carry construction. */
+const STAMP_BUILT = [
+  "Flat / Apartment",
+  "Shop / Office",
+  "House / Bungalow",
+  "Industrial",
+];
+/** Types where the land area is usually unknown. */
+const STAMP_UNIT_ONLY = ["Flat / Apartment", "Shop / Office"];
+const STAMP_WOMEN_OPTIONS = ["Yes, all of them", "Yes, some", "No"];
+const STAMP_PAID_BY_OPTIONS = ["Buyer / Receiver", "Seller / Giver", "Shared"];
+/** Family relationship matters for these documents only. */
+function askFamily(stampDoc: string) {
+  return (
+    stampDoc === "Gift Deed" ||
+    stampDoc === "Release / Hakk Kami" ||
+    stampDoc === "Partition Deed"
+  );
+}
 
 const WITNESS_MAX = 2;
 const PAYMENT_MAX = 5;
@@ -133,6 +184,44 @@ type FormState = {
    * switching back keeps the sale figures intact.
    */
   refundAmount: string;
+  /*
+   * Stamp duty request only. Like the refund, these are kept apart from
+   * `consideration` / `payments` so switching chips never relabels a sale price.
+   */
+  /** Which document the duty is for (one of STAMP_DOC_OPTIONS). */
+  stampDoc: string;
+  /** Free-text name of the document when stampDoc is "Other". */
+  stampDocOther: string;
+  /** "Yes" / "No": possession given with the banakhat. */
+  stampPossession: string;
+  /** One of STAMP_SIGNED_OPTIONS. */
+  stampSigned: string;
+  stampSignedDate: string;
+  /** "Yes" / "No": any notice from the stamp duty office. */
+  stampNotice: string;
+  /** Duty already paid on an earlier document for the same deal (digits). */
+  stampEarlierPaid: string;
+  /** Date and number of that earlier document. */
+  stampEarlierRef: string;
+  /** One of STAMP_PROPERTY_OPTIONS. */
+  stampProperty: string;
+  /** Built-up area in sq. mtrs (construction property types only). */
+  stampBuiltUp: string;
+  stampBuiltYear: string;
+  stampFloor: string;
+  /** Seller / giver and buyer / receiver names, comma separated. */
+  stampFirstParty: string;
+  stampSecondParty: string;
+  /** One of STAMP_WOMEN_OPTIONS: registration fee depends on it. */
+  stampWomen: string;
+  /** "Yes" / "No": one family (gift, release, partition only). */
+  stampFamily: string;
+  /** Price written in the document (digits; "0" for a gift). */
+  stampPrice: string;
+  stampJantri: string;
+  /** One of STAMP_PAID_BY_OPTIONS. */
+  stampPaidBy: string;
+  stampNotes: string;
   refundCount: number;
   refunds: Payment[];
   sellers: Party[];
@@ -166,6 +255,26 @@ function initialState(): FormState {
     cancelReason: "",
     cancelPossession: "",
     cancelPaid: "",
+    stampDoc: "",
+    stampDocOther: "",
+    stampPossession: "",
+    stampSigned: "",
+    stampSignedDate: "",
+    stampNotice: "",
+    stampEarlierPaid: "",
+    stampEarlierRef: "",
+    stampProperty: "",
+    stampBuiltUp: "",
+    stampBuiltYear: "",
+    stampFloor: "",
+    stampFirstParty: "",
+    stampSecondParty: "",
+    stampWomen: "",
+    stampFamily: "",
+    stampPrice: "",
+    stampJantri: "",
+    stampPaidBy: "",
+    stampNotes: "",
     refundAmount: "",
     refundCount: 0,
     refunds: Array.from({ length: PAYMENT_MAX }, emptyPayment),
@@ -263,11 +372,48 @@ function runValidation(state: FormState): Record<string, string> {
       "Enter the amount paid under that document (0 if nothing)",
     );
   }
+  const stamping = isStampDuty(state.doc);
+  if (stamping) {
+    if (!state.stampDoc)
+      errors.stampDoc = "Select the document the duty is for";
+    if (state.stampDoc === "Other")
+      req("stampDocOther", state.stampDocOther, "Enter the document name");
+    if (state.stampDoc === STAMP_BANAKHAT && !state.stampPossession)
+      errors.stampPossession = "Select whether possession was given";
+    if (!state.stampSigned) errors.stampSigned = "Select whether it is signed";
+    if (state.stampSigned === STAMP_SIGNED_YES) {
+      req("stampSignedDate", state.stampSignedDate, "Enter the date signed");
+      if (!state.stampNotice)
+        errors.stampNotice = "Select whether any notice has come";
+    }
+    if (!state.stampProperty)
+      errors.stampProperty = "Select the type of property";
+  }
   req("village", state.village, "Enter the village");
   req("taluka", state.taluka, "Enter the taluka");
   req("district", state.district, "Enter the district");
-  req("surveyNew", state.surveyNew, "Enter the new survey / block number");
-  req("area", state.area, "Enter the area being sold");
+  if (stamping) {
+    if (!state.surveyNew.trim() && !state.fp.trim())
+      errors.surveyNew = "Enter the survey / block no. or the final plot no.";
+    const unitOnly = STAMP_UNIT_ONLY.includes(state.stampProperty);
+    if (!unitOnly) req("area", state.area, "Enter the land or plot area");
+    if (unitOnly)
+      req("stampBuiltUp", state.stampBuiltUp, "Enter the built-up area");
+    if (!state.stampWomen)
+      errors.stampWomen = "Select whether any buyer is a woman";
+    if (askFamily(state.stampDoc) && !state.stampFamily)
+      errors.stampFamily = "Select whether the parties are one family";
+    req(
+      "stampPrice",
+      state.stampPrice,
+      "Enter the price in the document (0 for a gift)",
+    );
+    if (!state.stampPaidBy)
+      errors.stampPaidBy = "Select who will pay the stamp duty";
+  } else {
+    req("surveyNew", state.surveyNew, "Enter the new survey / block number");
+    req("area", state.area, "Enter the area being sold");
+  }
   if (cancelling) {
     req(
       "refundAmount",
@@ -280,7 +426,7 @@ function runValidation(state: FormState): Record<string, string> {
       errors.refundAmount =
         "The refund cannot be more than the amount paid under that document";
     }
-  } else {
+  } else if (!stamping) {
     req(
       "consideration",
       state.consideration,
@@ -292,7 +438,7 @@ function runValidation(state: FormState): Record<string, string> {
   if (!state.senderMobile.trim() || !isValidMobile(state.senderMobile)) {
     errors.senderMobile = "Enter a 10-digit mobile number";
   }
-  if (isATS(state.doc))
+  if (isATS(state.doc) && !stamping)
     req(
       "dueDate",
       state.dueDate,
@@ -310,13 +456,15 @@ function runValidation(state: FormState): Record<string, string> {
         "Enter 10-character PAN (like ABCDE1234F) or write Form 60";
     if (!p.address.trim()) errors[prefix + "address"] = "Required";
   }
-  state.sellers.forEach((p, i) => checkParty(`seller-${i}-`, p, true));
-  state.buyers.forEach((p, i) => checkParty(`buyer-${i}-`, p, true));
-  state.witnesses.forEach((p, i) => checkParty(`witness-${i}-`, p, false));
+  if (!stamping) {
+    state.sellers.forEach((p, i) => checkParty(`seller-${i}-`, p, true));
+    state.buyers.forEach((p, i) => checkParty(`buyer-${i}-`, p, true));
+    state.witnesses.forEach((p, i) => checkParty(`witness-${i}-`, p, false));
+  }
 
   const count = cancelling ? state.refundCount : state.paymentCount;
   const list = cancelling ? state.refunds : state.payments;
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; !stamping && i < count; i++) {
     const p = list[i];
     const prefix = `${cancelling ? "refund" : "payment"}-${i}-`;
     if (!p.date) errors[prefix + "date"] = "Required";
@@ -327,7 +475,80 @@ function runValidation(state: FormState): Record<string, string> {
 }
 
 /* ── WhatsApp-style message builder ────────────────────────────────── */
+function pushSentBy(L: string[], state: FormState) {
+  L.push("");
+  L.push("*SENT BY*");
+  L.push(`Name: ${show(state.senderName)}`);
+  L.push(`Mobile: ${show(state.senderMobile)}`);
+  const now = new Date();
+  L.push(
+    `Filled on: ${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`,
+  );
+}
+
+function buildStampText(state: FormState): string {
+  const L: string[] = [];
+  L.push("*STAMP DUTY DETAILS*");
+  L.push(
+    `Document: ${state.stampDoc === "Other" ? "Other – " + show(state.stampDocOther) : show(state.stampDoc)}`,
+  );
+  if (state.stampDoc === STAMP_BANAKHAT)
+    L.push(`Possession given: ${show(state.stampPossession)}`);
+  const signed = state.stampSigned === STAMP_SIGNED_YES;
+  L.push(
+    `Signed: ${signed ? "Already signed on " + show(fmtDateDMY(state.stampSignedDate)) : "Not yet"}`,
+  );
+  if (signed) L.push(`Notice from stamp office: ${show(state.stampNotice)}`);
+  const earlier = onlyDigits(state.stampEarlierPaid);
+  if (earlier) {
+    const ref = state.stampEarlierRef.trim();
+    L.push(
+      `Duty paid on earlier document: Rs. ${fmtINR(earlier)}${ref ? " (" + ref + ")" : ""}`,
+    );
+  }
+
+  L.push("");
+  L.push("*PROPERTY*");
+  L.push(`Type: ${show(state.stampProperty)}`);
+  L.push(`Village: ${show(state.village)}`);
+  L.push(`Taluka: ${show(state.taluka)}`);
+  L.push(`District: ${show(state.district)}`);
+  L.push(`Survey No. (New): ${show(state.surveyNew)}`);
+  L.push(`Survey No. (Old): ${show(state.surveyOld)}`);
+  L.push(`Zone: ${show(state.zone)}`);
+  L.push(`TP Scheme No.: ${show(state.tp)}`);
+  L.push(`Final Plot No.: ${show(state.fp)}`);
+  L.push(`Land / Plot Area: ${show(fmtArea(state.area))}`);
+  if (STAMP_BUILT.includes(state.stampProperty)) {
+    L.push(`Built-up Area: ${show(fmtArea(state.stampBuiltUp))}`);
+    L.push(`Year of Construction: ${show(state.stampBuiltYear)}`);
+    L.push(`Floor: ${show(state.stampFloor)}`);
+  }
+
+  L.push("");
+  L.push("*PARTIES*");
+  L.push(`Seller / Giver: ${show(state.stampFirstParty)}`);
+  L.push(`Buyer / Receiver: ${show(state.stampSecondParty)}`);
+  L.push(`Any buyer a woman: ${show(state.stampWomen)}`);
+  if (askFamily(state.stampDoc))
+    L.push(`Family members: ${show(state.stampFamily)}`);
+
+  L.push("");
+  L.push("*VALUE*");
+  const price = onlyDigits(state.stampPrice);
+  L.push(`Price in document: ${price ? "Rs. " + fmtINR(price) : "—"}`);
+  const jantri = onlyDigits(state.stampJantri);
+  L.push(`Jantri value: ${jantri ? "Rs. " + fmtINR(jantri) : "—"}`);
+  L.push(`Duty to be paid by: ${show(state.stampPaidBy)}`);
+  const notes = state.stampNotes.replace(/\s*\n\s*/g, " ").trim();
+  if (notes) L.push(`Notes: ${notes}`);
+
+  pushSentBy(L, state);
+  return L.join("\n");
+}
+
 function buildText(state: FormState): string {
+  if (isStampDuty(state.doc)) return buildStampText(state);
   const L: string[] = [];
   L.push("*DEED DETAILS FORM*");
   L.push(`Document: ${show(state.doc)}`);
@@ -438,22 +659,18 @@ function buildText(state: FormState): string {
     );
   }
 
-  L.push("");
-  L.push("*SENT BY*");
-  L.push(`Name: ${show(state.senderName)}`);
-  L.push(`Mobile: ${show(state.senderMobile)}`);
-  const now = new Date();
-  L.push(
-    `Filled on: ${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`,
-  );
+  pushSentBy(L, state);
   return L.join("\n");
 }
 
 function subjectLine(state: FormState): string {
   const parts: string[] = [];
   if (state.surveyNew) parts.push(`Survey No. ${state.surveyNew}`);
+  else if (isStampDuty(state.doc) && state.fp)
+    parts.push(`F.P. No. ${state.fp}`);
   if (state.village) parts.push(state.village);
-  return "Deed Details" + (parts.length ? " – " + parts.join(", ") : "");
+  const head = isStampDuty(state.doc) ? "Stamp Duty" : "Deed Details";
+  return head + (parts.length ? " – " + parts.join(", ") : "");
 }
 
 /* ── Small presentational pieces ───────────────────────────────────── */
@@ -1125,6 +1342,14 @@ export default function DeedFormPage() {
   const showDue = isATS(state.doc);
   const cancelling = isCancellation(state.doc);
   const unregisteredOk = isUnregisteredOption(state.cancelDoc);
+  const stamping = isStampDuty(state.doc);
+  const stampBuilt = STAMP_BUILT.includes(state.stampProperty);
+  const stampUnitOnly = STAMP_UNIT_ONLY.includes(state.stampProperty);
+  const stampFamilyAsked = askFamily(state.stampDoc);
+  // Section numbers follow what is on screen: stamp mode drops sections
+  // 03–06 for one "Parties & Price" section.
+  const num = (i: number) => String(i).padStart(2, "0");
+  const sendNo = stamping ? 4 : 7;
   const waHref = `https://wa.me/${OFFICE.whatsapp}?text=${encodeURIComponent(previewText)}`;
   const mailHref = `mailto:${OFFICE.email}?subject=${encodeURIComponent(subjectLine(state))}&body=${encodeURIComponent(previewText)}`;
   const errorCount = Object.keys(errors).length;
@@ -1141,8 +1366,9 @@ export default function DeedFormPage() {
           </div>
           <div className="lg:col-span-4 lg:text-right pb-2">
             <p className="measure-narrow lg:ml-auto t-body text-[#6B6B6B]">
-              For Agreement to Sell (ATS), Sale Deed, MOU and Cancellation Deed.
-              Fill every field below, then send it directly on WhatsApp.
+              For Agreement to Sell (ATS), Sale Deed, MOU and Cancellation Deed,
+              or to have the stamp duty on a document worked out. Fill every
+              field below, then send it directly on WhatsApp.
             </p>
           </div>
         </div>
@@ -1153,7 +1379,7 @@ export default function DeedFormPage() {
           id="sec-doc"
           className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
         >
-          <SectionHeading n="01" title="Document" />
+          <SectionHeading n={num(1)} title="Document" />
           <p className="t-meta text-[#6B6B6B] mb-4">
             Which document is to be prepared?
             <RequiredMark />
@@ -1288,13 +1514,180 @@ export default function DeedFormPage() {
               </div>
             </div>
           )}
+
+          {/* Shown only for a stamp duty request: intake of the document the
+              duty is for. No figure is shown; the office works it out. */}
+          {stamping && (
+            <div className="mt-10 border-l-2 border-[#FE5545] pl-5 md:pl-6">
+              <p className="t-card text-[#1A1A1A] mb-1">Stamp duty details</p>
+              <p className="t-body-sm text-[#6B6B6B] mb-6">
+                Tell us about the document the stamp duty is for. The office
+                works out the duty and registration fee from the jantri and
+                replies.
+              </p>
+              <p className="t-meta text-[#6B6B6B] mb-4">
+                Stamp duty is for which document?
+                <RequiredMark />
+              </p>
+              <div id="stampDoc" className="flex flex-wrap gap-3">
+                {STAMP_DOC_OPTIONS.map((opt) => (
+                  <Chip
+                    key={opt}
+                    label={opt}
+                    active={state.stampDoc === opt}
+                    onClick={() => update({ stampDoc: opt })}
+                  />
+                ))}
+              </div>
+              {errors.stampDoc && (
+                <p className="t-body-sm text-[#FE5545] mt-3">
+                  {errors.stampDoc}
+                </p>
+              )}
+              {state.stampDoc === "Other" && (
+                <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8">
+                  <TextField
+                    id="stampDocOther"
+                    label="Which document?"
+                    placeholder="e.g. Lease deed, mortgage deed"
+                    value={state.stampDocOther}
+                    onChange={(v) => update({ stampDocOther: v })}
+                    error={errors.stampDocOther}
+                    required
+                  />
+                </div>
+              )}
+              {state.stampDoc === STAMP_BANAKHAT && (
+                <>
+                  <p className="t-meta text-[#6B6B6B] mt-8 mb-4">
+                    Is possession given to the buyer with the banakhat?
+                    <RequiredMark />
+                  </p>
+                  <div id="stampPossession" className="flex flex-wrap gap-3">
+                    {["Yes", "No"].map((opt) => (
+                      <Chip
+                        key={opt}
+                        label={opt}
+                        active={state.stampPossession === opt}
+                        onClick={() => update({ stampPossession: opt })}
+                      />
+                    ))}
+                  </div>
+                  {errors.stampPossession && (
+                    <p className="t-body-sm text-[#FE5545] mt-3">
+                      {errors.stampPossession}
+                    </p>
+                  )}
+                </>
+              )}
+              <p className="t-meta text-[#6B6B6B] mt-8 mb-4">
+                Is the document already signed?
+                <RequiredMark />
+              </p>
+              <div id="stampSigned" className="flex flex-wrap gap-3">
+                {STAMP_SIGNED_OPTIONS.map((opt) => (
+                  <Chip
+                    key={opt}
+                    label={opt}
+                    active={state.stampSigned === opt}
+                    onClick={() => update({ stampSigned: opt })}
+                  />
+                ))}
+              </div>
+              {errors.stampSigned && (
+                <p className="t-body-sm text-[#FE5545] mt-3">
+                  {errors.stampSigned}
+                </p>
+              )}
+              {state.stampSigned === STAMP_SIGNED_YES && (
+                <>
+                  <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
+                    <TextField
+                      id="stampSignedDate"
+                      label="Date Signed"
+                      type="date"
+                      mono
+                      value={state.stampSignedDate}
+                      onChange={(v) => update({ stampSignedDate: v })}
+                      error={errors.stampSignedDate}
+                      required
+                    />
+                  </div>
+                  <p className="t-meta text-[#6B6B6B] mt-8 mb-4">
+                    Has any notice come from the stamp duty office?
+                    <RequiredMark />
+                  </p>
+                  <div id="stampNotice" className="flex flex-wrap gap-3">
+                    {["Yes", "No"].map((opt) => (
+                      <Chip
+                        key={opt}
+                        label={opt}
+                        active={state.stampNotice === opt}
+                        onClick={() => update({ stampNotice: opt })}
+                      />
+                    ))}
+                  </div>
+                  {errors.stampNotice && (
+                    <p className="t-body-sm text-[#FE5545] mt-3">
+                      {errors.stampNotice}
+                    </p>
+                  )}
+                </>
+              )}
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8">
+                <TextField
+                  id="stampEarlierPaid"
+                  label="Duty Already Paid on an Earlier Document for This Deal"
+                  placeholder="e.g. 2,45,000 — leave blank if none"
+                  mono
+                  inputMode="numeric"
+                  prefix="Rs."
+                  value={state.stampEarlierPaid}
+                  onChange={(v) => update({ stampEarlierPaid: v })}
+                  onBlur={() =>
+                    update({ stampEarlierPaid: fmtINR(state.stampEarlierPaid) })
+                  }
+                />
+                <TextField
+                  id="stampEarlierRef"
+                  label="That Document's Date and Number"
+                  placeholder="e.g. Banakhat, 12-03-2025, Reg. No. 4521"
+                  value={state.stampEarlierRef}
+                  onChange={(v) => update({ stampEarlierRef: v })}
+                />
+              </div>
+            </div>
+          )}
         </section>
 
         <section
           id="sec-land"
           className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
         >
-          <SectionHeading n="02" title="Land" />
+          <SectionHeading n={num(2)} title="Land" />
+          {stamping && (
+            <>
+              <p className="t-meta text-[#6B6B6B] mb-4">
+                Type of property
+                <RequiredMark />
+              </p>
+              <div id="stampProperty" className="flex flex-wrap gap-3 mb-8">
+                {STAMP_PROPERTY_OPTIONS.map((opt) => (
+                  <Chip
+                    key={opt}
+                    label={opt}
+                    active={state.stampProperty === opt}
+                    onClick={() => update({ stampProperty: opt })}
+                  />
+                ))}
+              </div>
+              {errors.stampProperty && (
+                <p className="t-body-sm text-[#FE5545] -mt-5 mb-8">
+                  {errors.stampProperty}
+                </p>
+              )}
+            </>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
             <TextField
               id="village"
@@ -1331,7 +1724,7 @@ export default function DeedFormPage() {
               value={state.surveyNew}
               onChange={(v) => update({ surveyNew: v })}
               error={errors.surveyNew}
-              required
+              required={!stamping}
             />
             <TextField
               id="surveyOld"
@@ -1343,7 +1736,7 @@ export default function DeedFormPage() {
             />
             <TextField
               id="area"
-              label="Sellable Area"
+              label={stamping ? "Land / Plot Area" : "Sellable Area"}
               placeholder="e.g. 10000"
               mono
               inputMode="decimal"
@@ -1351,7 +1744,7 @@ export default function DeedFormPage() {
               value={state.area}
               onChange={(v) => update({ area: v })}
               error={errors.area}
-              required
+              required={!stamping || !stampUnitOnly}
             />
             <TextField
               id="zone"
@@ -1386,205 +1779,371 @@ export default function DeedFormPage() {
               value={state.fpSize}
               onChange={(v) => update({ fpSize: v })}
             />
+            {stamping && stampBuilt && (
+              <>
+                <TextField
+                  id="stampBuiltUp"
+                  label="Built-up Area"
+                  placeholder="e.g. 120"
+                  mono
+                  inputMode="decimal"
+                  unit="sq. mtrs"
+                  value={state.stampBuiltUp}
+                  onChange={(v) => update({ stampBuiltUp: v })}
+                  error={errors.stampBuiltUp}
+                  required={stampUnitOnly}
+                />
+                <TextField
+                  id="stampBuiltYear"
+                  label="Year of Construction"
+                  placeholder="e.g. 2015"
+                  mono
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={state.stampBuiltYear}
+                  onChange={(v) => update({ stampBuiltYear: onlyDigits(v) })}
+                />
+                <TextField
+                  id="stampFloor"
+                  label="Floor"
+                  placeholder="e.g. 4th floor"
+                  value={state.stampFloor}
+                  onChange={(v) => update({ stampFloor: v })}
+                />
+              </>
+            )}
           </div>
         </section>
 
-        <section
-          id="sec-seller"
-          className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
-        >
-          <SectionHeading n="03" title="Sellers" />
-          {cancelling && (
-            <p className="t-body-sm text-[#6B6B6B] -mt-4 mb-8">
-              The sellers named in the document being cancelled.
-            </p>
-          )}
-          {state.sellers.map((p, i) => (
-            <PartyCard
-              key={i}
-              group="seller"
-              index={i}
-              value={p}
-              onChange={(k, v) => updateParty("sellers", i, k, v)}
-              errors={errors}
-              onRemove={
-                state.sellers.length > 1
-                  ? () => removeParty("sellers", i)
-                  : undefined
-              }
-              contacts={contacts}
-              onAutofill={toast}
-            />
-          ))}
-          <AddPartyButton
-            label="Add Another Seller"
-            onClick={() => addParty("sellers")}
-          />
-        </section>
-
-        <section
-          id="sec-buyer"
-          className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
-        >
-          <SectionHeading n="04" title="Buyers" />
-          {cancelling && (
-            <p className="t-body-sm text-[#6B6B6B] -mt-4 mb-8">
-              The buyers named in the document being cancelled.
-            </p>
-          )}
-          {state.buyers.map((p, i) => (
-            <PartyCard
-              key={i}
-              group="buyer"
-              index={i}
-              value={p}
-              onChange={(k, v) => updateParty("buyers", i, k, v)}
-              errors={errors}
-              onRemove={
-                state.buyers.length > 1
-                  ? () => removeParty("buyers", i)
-                  : undefined
-              }
-              contacts={contacts}
-              onAutofill={toast}
-            />
-          ))}
-          <AddPartyButton
-            label="Add Another Buyer"
-            onClick={() => addParty("buyers")}
-          />
-        </section>
-
-        <section
-          id="sec-witness"
-          className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
-        >
-          <SectionHeading n="05" title="Witnesses" />
-          {state.witnesses.map((p, i) => (
-            <PartyCard
-              key={i}
-              group="witness"
-              index={i}
-              value={p}
-              onChange={(k, v) => updateParty("witnesses", i, k, v)}
-              errors={errors}
-              onRemove={
-                state.witnesses.length > 1
-                  ? () => removeParty("witnesses", i)
-                  : undefined
-              }
-              contacts={contacts}
-              onAutofill={toast}
-            />
-          ))}
-          {state.witnesses.length < WITNESS_MAX && (
-            <AddPartyButton
-              label="Add Another Witness"
-              onClick={() => addParty("witnesses")}
-            />
-          )}
-        </section>
-
-        <section
-          id="sec-payment"
-          className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
-        >
-          <SectionHeading n="06" title={cancelling ? "Refund" : "Payment"} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 mb-8">
-            {cancelling ? (
+        {stamping && (
+          <section
+            id="sec-stamp-parties"
+            className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
+          >
+            <SectionHeading n={num(3)} title="Parties & Price" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 mb-8">
               <TextField
-                id="refundAmount"
-                label="Refund Amount (0 if none)"
-                placeholder="e.g. 5,00,000 or 0"
+                id="stampFirstParty"
+                label="Seller / Giver — Full Name(s)"
+                placeholder="Separate names with commas"
+                value={state.stampFirstParty}
+                onChange={(v) => update({ stampFirstParty: v })}
+              />
+              <TextField
+                id="stampSecondParty"
+                label="Buyer / Receiver — Full Name(s)"
+                placeholder="Separate names with commas"
+                value={state.stampSecondParty}
+                onChange={(v) => update({ stampSecondParty: v })}
+              />
+            </div>
+            <p className="t-meta text-[#6B6B6B] mb-1">
+              Is any buyer / receiver a woman?
+              <RequiredMark />
+            </p>
+            <p className="t-body-sm text-[#6B6B6B] mb-4">
+              Registration fee depends on this.
+            </p>
+            <div id="stampWomen" className="flex flex-wrap gap-3">
+              {STAMP_WOMEN_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt}
+                  label={opt}
+                  active={state.stampWomen === opt}
+                  onClick={() => update({ stampWomen: opt })}
+                />
+              ))}
+            </div>
+            {errors.stampWomen && (
+              <p className="t-body-sm text-[#FE5545] mt-3">
+                {errors.stampWomen}
+              </p>
+            )}
+            {stampFamilyAsked && (
+              <>
+                <p className="t-meta text-[#6B6B6B] mt-8 mb-4">
+                  Are the parties members of one family?
+                  <RequiredMark />
+                </p>
+                <div id="stampFamily" className="flex flex-wrap gap-3">
+                  {["Yes", "No"].map((opt) => (
+                    <Chip
+                      key={opt}
+                      label={opt}
+                      active={state.stampFamily === opt}
+                      onClick={() => update({ stampFamily: opt })}
+                    />
+                  ))}
+                </div>
+                {errors.stampFamily && (
+                  <p className="t-body-sm text-[#FE5545] mt-3">
+                    {errors.stampFamily}
+                  </p>
+                )}
+              </>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 mt-8 mb-8">
+              <TextField
+                id="stampPrice"
+                label="Price Written in the Document (0 for a gift)"
+                placeholder="e.g. 50,00,000 or 0"
                 mono
                 inputMode="numeric"
                 prefix="Rs."
-                value={state.refundAmount}
-                onChange={(v) => update({ refundAmount: v })}
-                onBlur={() =>
-                  update({ refundAmount: fmtINR(state.refundAmount) })
-                }
-                error={errors.refundAmount}
+                value={state.stampPrice}
+                onChange={(v) => update({ stampPrice: v })}
+                onBlur={() => update({ stampPrice: fmtINR(state.stampPrice) })}
+                error={errors.stampPrice}
                 required
               />
-            ) : (
               <TextField
-                id="consideration"
-                label="Total Consideration"
-                placeholder="e.g. 50,00,000"
+                id="stampJantri"
+                label="Jantri Value, if Known"
+                placeholder="e.g. 60,00,000"
                 mono
                 inputMode="numeric"
                 prefix="Rs."
-                value={state.consideration}
-                onChange={(v) => update({ consideration: v })}
+                value={state.stampJantri}
+                onChange={(v) => update({ stampJantri: v })}
                 onBlur={() =>
-                  update({ consideration: fmtINR(state.consideration) })
+                  update({ stampJantri: fmtINR(state.stampJantri) })
                 }
-                error={errors.consideration}
-                required
               />
-            )}
-            {showDue && (
-              <TextField
-                id="dueDate"
-                label="Payment Due Date"
-                type="date"
-                mono
-                value={state.dueDate}
-                onChange={(v) => update({ dueDate: v })}
-                error={errors.dueDate}
-                required
-              />
-            )}
-          </div>
-          {cancelling ? (
-            <>
-              <CountChips
-                min={0}
-                max={PAYMENT_MAX}
-                value={state.refundCount}
-                onChange={(n) => update({ refundCount: n })}
-                label="Refunds already paid?"
-              />
-              {Array.from({ length: state.refundCount }).map((_, i) => (
-                <PaymentCard
-                  key={i}
-                  index={i}
-                  value={state.refunds[i]}
-                  onChange={(k, v) => updatePayment("refunds", i, k, v)}
-                  errors={errors}
-                  noun="Refund"
-                  idBase="refund"
+            </div>
+            <p className="t-meta text-[#6B6B6B] mb-4">
+              Who will pay the stamp duty?
+              <RequiredMark />
+            </p>
+            <div id="stampPaidBy" className="flex flex-wrap gap-3">
+              {STAMP_PAID_BY_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt}
+                  label={opt}
+                  active={state.stampPaidBy === opt}
+                  onClick={() => update({ stampPaidBy: opt })}
                 />
               ))}
-            </>
-          ) : (
-            <>
-              <CountChips
-                min={0}
-                max={PAYMENT_MAX}
-                value={state.paymentCount}
-                onChange={(n) => update({ paymentCount: n })}
-                label="Payments already made?"
+            </div>
+            {errors.stampPaidBy && (
+              <p className="t-body-sm text-[#FE5545] mt-3">
+                {errors.stampPaidBy}
+              </p>
+            )}
+            <div className="mt-8">
+              <TextAreaField
+                id="stampNotes"
+                label="Anything Else"
+                placeholder="Optional — e.g. concession you expect, an earlier deal on this land"
+                value={state.stampNotes}
+                onChange={(v) => update({ stampNotes: v })}
               />
-              {Array.from({ length: state.paymentCount }).map((_, i) => (
-                <PaymentCard
+            </div>
+          </section>
+        )}
+
+        {!stamping && (
+          <>
+            <section
+              id="sec-seller"
+              className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
+            >
+              <SectionHeading n={num(3)} title="Sellers" />
+              {cancelling && (
+                <p className="t-body-sm text-[#6B6B6B] -mt-4 mb-8">
+                  The sellers named in the document being cancelled.
+                </p>
+              )}
+              {state.sellers.map((p, i) => (
+                <PartyCard
                   key={i}
+                  group="seller"
                   index={i}
-                  value={state.payments[i]}
-                  onChange={(k, v) => updatePayment("payments", i, k, v)}
+                  value={p}
+                  onChange={(k, v) => updateParty("sellers", i, k, v)}
                   errors={errors}
+                  onRemove={
+                    state.sellers.length > 1
+                      ? () => removeParty("sellers", i)
+                      : undefined
+                  }
+                  contacts={contacts}
+                  onAutofill={toast}
                 />
               ))}
-            </>
-          )}
-        </section>
+              <AddPartyButton
+                label="Add Another Seller"
+                onClick={() => addParty("sellers")}
+              />
+            </section>
+
+            <section
+              id="sec-buyer"
+              className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
+            >
+              <SectionHeading n={num(4)} title="Buyers" />
+              {cancelling && (
+                <p className="t-body-sm text-[#6B6B6B] -mt-4 mb-8">
+                  The buyers named in the document being cancelled.
+                </p>
+              )}
+              {state.buyers.map((p, i) => (
+                <PartyCard
+                  key={i}
+                  group="buyer"
+                  index={i}
+                  value={p}
+                  onChange={(k, v) => updateParty("buyers", i, k, v)}
+                  errors={errors}
+                  onRemove={
+                    state.buyers.length > 1
+                      ? () => removeParty("buyers", i)
+                      : undefined
+                  }
+                  contacts={contacts}
+                  onAutofill={toast}
+                />
+              ))}
+              <AddPartyButton
+                label="Add Another Buyer"
+                onClick={() => addParty("buyers")}
+              />
+            </section>
+
+            <section
+              id="sec-witness"
+              className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
+            >
+              <SectionHeading n={num(5)} title="Witnesses" />
+              {state.witnesses.map((p, i) => (
+                <PartyCard
+                  key={i}
+                  group="witness"
+                  index={i}
+                  value={p}
+                  onChange={(k, v) => updateParty("witnesses", i, k, v)}
+                  errors={errors}
+                  onRemove={
+                    state.witnesses.length > 1
+                      ? () => removeParty("witnesses", i)
+                      : undefined
+                  }
+                  contacts={contacts}
+                  onAutofill={toast}
+                />
+              ))}
+              {state.witnesses.length < WITNESS_MAX && (
+                <AddPartyButton
+                  label="Add Another Witness"
+                  onClick={() => addParty("witnesses")}
+                />
+              )}
+            </section>
+
+            <section
+              id="sec-payment"
+              className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
+            >
+              <SectionHeading
+                n={num(6)}
+                title={cancelling ? "Refund" : "Payment"}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 mb-8">
+                {cancelling ? (
+                  <TextField
+                    id="refundAmount"
+                    label="Refund Amount (0 if none)"
+                    placeholder="e.g. 5,00,000 or 0"
+                    mono
+                    inputMode="numeric"
+                    prefix="Rs."
+                    value={state.refundAmount}
+                    onChange={(v) => update({ refundAmount: v })}
+                    onBlur={() =>
+                      update({ refundAmount: fmtINR(state.refundAmount) })
+                    }
+                    error={errors.refundAmount}
+                    required
+                  />
+                ) : (
+                  <TextField
+                    id="consideration"
+                    label="Total Consideration"
+                    placeholder="e.g. 50,00,000"
+                    mono
+                    inputMode="numeric"
+                    prefix="Rs."
+                    value={state.consideration}
+                    onChange={(v) => update({ consideration: v })}
+                    onBlur={() =>
+                      update({ consideration: fmtINR(state.consideration) })
+                    }
+                    error={errors.consideration}
+                    required
+                  />
+                )}
+                {showDue && (
+                  <TextField
+                    id="dueDate"
+                    label="Payment Due Date"
+                    type="date"
+                    mono
+                    value={state.dueDate}
+                    onChange={(v) => update({ dueDate: v })}
+                    error={errors.dueDate}
+                    required
+                  />
+                )}
+              </div>
+              {cancelling ? (
+                <>
+                  <CountChips
+                    min={0}
+                    max={PAYMENT_MAX}
+                    value={state.refundCount}
+                    onChange={(n) => update({ refundCount: n })}
+                    label="Refunds already paid?"
+                  />
+                  {Array.from({ length: state.refundCount }).map((_, i) => (
+                    <PaymentCard
+                      key={i}
+                      index={i}
+                      value={state.refunds[i]}
+                      onChange={(k, v) => updatePayment("refunds", i, k, v)}
+                      errors={errors}
+                      noun="Refund"
+                      idBase="refund"
+                    />
+                  ))}
+                </>
+              ) : (
+                <>
+                  <CountChips
+                    min={0}
+                    max={PAYMENT_MAX}
+                    value={state.paymentCount}
+                    onChange={(n) => update({ paymentCount: n })}
+                    label="Payments already made?"
+                  />
+                  {Array.from({ length: state.paymentCount }).map((_, i) => (
+                    <PaymentCard
+                      key={i}
+                      index={i}
+                      value={state.payments[i]}
+                      onChange={(k, v) => updatePayment("payments", i, k, v)}
+                      errors={errors}
+                    />
+                  ))}
+                </>
+              )}
+            </section>
+          </>
+        )}
 
         <section
           id="sec-send"
           className="px-8 md:px-12 py-12 border-t border-[#E4DED4]"
         >
-          <SectionHeading n="07" title="Send" />
+          <SectionHeading n={num(sendNo)} title="Send" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 mb-10">
             <TextField
               id="senderName"
@@ -1668,13 +2227,29 @@ export default function DeedFormPage() {
                 </button>
               </div>
               <div className="mt-6 bg-white border-l-2 border-[#FE5545] p-5">
-                <p className="t-body-sm text-[#1A1A1A]/80">
-                  After sending, share{" "}
-                  <b className="text-[#1A1A1A] font-semibold">
-                    photos of Aadhaar card and PAN card
-                  </b>{" "}
-                  of every seller, buyer and witness on the same WhatsApp chat.
-                </p>
+                {stamping ? (
+                  <p className="t-body-sm text-[#1A1A1A]/80">
+                    After sending, share a photo of the{" "}
+                    <b className="text-[#1A1A1A] font-semibold">
+                      7/12 or property card
+                    </b>
+                    , and the{" "}
+                    <b className="text-[#1A1A1A] font-semibold">
+                      draft or signed document
+                    </b>{" "}
+                    (and any earlier deed for the same deal), on the same
+                    WhatsApp chat.
+                  </p>
+                ) : (
+                  <p className="t-body-sm text-[#1A1A1A]/80">
+                    After sending, share{" "}
+                    <b className="text-[#1A1A1A] font-semibold">
+                      photos of Aadhaar card and PAN card
+                    </b>{" "}
+                    of every seller, buyer and witness on the same WhatsApp
+                    chat.
+                  </p>
+                )}
               </div>
             </div>
           )}

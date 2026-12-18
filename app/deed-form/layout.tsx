@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Deed Details Form",
   description:
-    "Secure intake form for deed and agreement details — Adv. Krupal P. Savjani, Advocate, Ahmedabad.",
+    "Secure intake form for deed, agreement and stamp duty details — Adv. Krupal P. Savjani, Advocate, Ahmedabad.",
   robots: { index: false, follow: false },
 };
 
