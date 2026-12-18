@@ -136,10 +136,9 @@ export default async function BlogPage() {
                           alt={post.title}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          /* Grayscale for the house style, but no brightness
-                             crush — stacking brightness-75 and contrast-110 on
-                             an already dark photo just made it muddy. */
-                          className="object-cover grayscale"
+                          /* Full colour: the cover is the post's own image,
+                             and readers asked to see it as chosen. */
+                          className="object-cover"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-[#e8e4dc]">

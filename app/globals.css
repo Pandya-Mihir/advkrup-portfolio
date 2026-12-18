@@ -414,6 +414,40 @@ a[role="button"]:active {
   color: #161513;
   font-weight: 500;
 }
+/* Lists. Tailwind's reset strips markers, which left bulleted and numbered
+   lists in posts reading as loose lines of text. */
+.prose-noir ul,
+.prose-noir ol {
+  margin: 0 0 1.75rem;
+  padding-left: 1.5rem;
+}
+.prose-noir ul {
+  list-style: disc;
+}
+.prose-noir ol {
+  list-style: decimal;
+}
+.prose-noir li {
+  margin-bottom: 0.6rem;
+  padding-left: 0.35rem;
+}
+.prose-noir li::marker {
+  color: #c43b27;
+  font-weight: 400;
+}
+.prose-noir li > ul,
+.prose-noir li > ol {
+  margin: 0.6rem 0 0;
+}
+.prose-noir a {
+  color: #161513;
+  text-decoration: underline;
+  text-decoration-color: rgb(196 59 39 / 0.5);
+  text-underline-offset: 3px;
+}
+.prose-noir a:hover {
+  color: #c43b27;
+}
 
 /* ── Lady Justice: bronze at rest, line drawing on hover ──────────────
    The photo fades and softens out while the traced outline draws itself
