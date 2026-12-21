@@ -56,8 +56,34 @@ and turns the visitor into an enquiry ("get your Dholera plot verified").
 
 Both are single-page A1 vector PDFs (2384 × 1684 pt) with a transparent
 background (a naive render comes out black and hides the legend text). On
-the map: green = original plot no., black = survey no., red = final plot no.,
-`D-xx` = authority plots; the legend and title block give the rest.
+the map: green = original plot (OP) no., black = survey no., red = final plot
+(FP) no., `D-N` = public purpose plots, orange = Gamtal (village settlement).
+
+Title-block facts (from the PDFs themselves):
+
+- TPS-3: "Draft Town Planning Scheme - 3", Plan 3 OP & FP. Part villages (8):
+  Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi, Dholera.
+  "Submitted u/s 48(1) of the GTP & UD Act 1976 & u/s 17 of the GSIR Act
+  2009".
+- TPS-5: Draft TPS 5. Part villages (5): Panchi 4.53 sq km, Bavaliyari
+  12.54, Sodhi 5.88, Sangasar 10.29, Hebatpur 41.51; total 74.75 sq km
+  (7475 ha). "Sanctioned u/s 6(2)(iv) and u/s 17(2) of the Gujarat Special
+  Investment Region Act, 2009 and u/s 48(2) of the GTP&UD Act, 1976 by the
+  Apex Authority (GIDB) on 24-10-2013 vide notification no.
+  SIRAA/08/2013/441".
+- Research (official notifications): the TPS-3 draft was also sanctioned by
+  GIDB on 24-10-2013 (notification SIRAA/06/2013/439), subject to
+  modifications; the TPS-3 plan shown is the version as submitted. Sources:
+  https://dholera.gujarat.gov.in/dtps3/18 and /dtps5/20.
+- Both: key map of the 22 DSIR villages; "This plan should not be used for
+  measurements"; "Scale: not to scale"; and "No part of this plan/document
+  may be reproduced without prior permission in writing from DSIRDA".
+
+**Reproduction decision (owner, 2026-12-21):** the owner was shown the
+"no reproduction without permission" note and chose to publish the maps as
+planned (option 3 of: seek permission first / draw our own map / publish).
+The page credits DSIRDA, links the official source, and carries a
+disclaimer.
 
 Measured: rendered at 5× (11920 px wide) with a white background and
 downscaled to 8000 px wide, plot numbers are legible; WebP q70 = 2.2 MB.
