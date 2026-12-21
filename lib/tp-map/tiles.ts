@@ -53,8 +53,10 @@ export function visibleTiles(view: View, grid: TileGrid): { row: number; col: nu
 }
 
 /**
- * The preview is enough until the screen asks for more pixels than it has.
- * The 1.25 margin keeps tiles from loading on a barely-soft preview.
+ * The preview is enough until the visitor zooms in and the screen asks for
+ * more pixels than it has. Never at k = 1: a wide retina screen would
+ * otherwise pull every tile on page load. The 1.25 margin keeps tiles from
+ * loading on a barely-soft preview.
  */
 export function shouldLoadDetail(
   k: number,
@@ -62,7 +64,7 @@ export function shouldLoadDetail(
   dpr: number,
   previewWidth: number
 ): boolean {
-  return k * displayWidth * dpr > previewWidth * 1.25;
+  return k > 1 && k * displayWidth * dpr > previewWidth * 1.25;
 }
 
 function clampAxis(offset: number, scaled: number, viewport: number): number {

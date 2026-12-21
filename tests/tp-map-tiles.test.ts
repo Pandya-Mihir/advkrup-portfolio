@@ -49,6 +49,12 @@ test("shouldLoadDetail: only once the preview would be upscaled", () => {
   assert.equal(shouldLoadDetail(4, 600, 1, 1600), true);
 });
 
+test("shouldLoadDetail: never at k = 1, however wide and dense the screen", () => {
+  // A 1440 px retina MacBook draws the frame ~1344 CSS px wide at DPR 2.
+  assert.equal(shouldLoadDetail(1, 1344, 2, 1600), false);
+  assert.equal(shouldLoadDetail(1, 2560, 3, 1600), false);
+});
+
 test("clampTransform: cannot pan past the left or right edge", () => {
   assert.equal(clampTransform({ ...desktop, x: 50, y: 0, k: 2 }, grid).x, 0);
   assert.equal(clampTransform({ ...desktop, x: -5000, y: 0, k: 2 }, grid).x, -1000);

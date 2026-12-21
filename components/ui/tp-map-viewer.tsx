@@ -108,8 +108,10 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     frame.addEventListener("touchend", onTouchEnd);
     frame.addEventListener("touchcancel", onTouchEnd);
 
-    // Re-clamp (and re-pick tiles) when the frame is resized.
-    const resize = new ResizeObserver(() => behavior.transform(sel, zoomTransform(frame)));
+    // Re-clamp (and re-pick tiles) when the frame is resized. translateBy
+    // goes through `constrain`; zoom.transform would apply the stale
+    // transform as-is and leave a gap after a rotation.
+    const resize = new ResizeObserver(() => behavior.translateBy(sel, 0, 0));
     resize.observe(frame);
 
     return () => {
@@ -137,6 +139,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     <figure className="m-0">
       <div
         ref={frameRef}
+        role="group"
         aria-label={`Zoomable map: ${scheme.name}`}
         className={`relative w-full overflow-hidden border border-[#cdc6b9]/70 bg-white select-none ${
           zoomed ? "cursor-grab active:cursor-grabbing" : ""

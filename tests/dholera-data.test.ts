@@ -38,3 +38,10 @@ test("title and description fit search result limits", () => {
 test("five to seven FAQs", () => {
   assert.ok(DHOLERA_FAQS.length >= 5 && DHOLERA_FAQS.length <= 7);
 });
+
+test("the status FAQ claims no current stage the sources do not establish", () => {
+  const faq = DHOLERA_FAQS.find((f) => /final\?$/.test(f.q));
+  assert.ok(faq, "status FAQ present");
+  assert.doesNotMatch(faq.a, /not yet final/i);
+  assert.match(faq.a, /check the current stage/i);
+});

@@ -132,8 +132,8 @@ export const DHOLERA_FAQS: SiteFaq[] = [
     a: "On the OP/FP plan each holding carries three numbers: the survey number in black, the original plot (OP) number in green, and the final plot (FP) number in red. Find your survey number within your village on the map and read the OP and FP beside it. A survey number marked \"paiki\" has been split, so it can appear in more than one place. The plan is not to scale, so confirm the FP and its area against the scheme documents with DSIRDA before relying on it.",
   },
   {
-    q: "Are the Dholera TP schemes final?",
-    a: "Not yet final. The Apex Authority (GIDB) sanctioned the draft of TP Scheme 3 and of TP Scheme 5 on 24 October 2013 (notifications SIRAA/06/2013/439 and SIRAA/08/2013/441), subject to the modifications listed in each notification. Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has begun publishing preliminary schemes sub-scheme by sub-scheme. Until the final scheme, an FP's position and area can change.",
+    q: "Are the Dholera TP schemes on this page final?",
+    a: "The plans on this page are the drafts: the Apex Authority (GIDB) sanctioned the draft of TP Scheme 3 and of TP Scheme 5 on 24 October 2013 (notifications SIRAA/06/2013/439 and SIRAA/08/2013/441), subject to the modifications listed in each notification. Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your sub-scheme on the DSIRDA site before relying on an FP.",
   },
   {
     q: "How much land is deducted in the Dholera TP schemes?",
