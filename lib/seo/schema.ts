@@ -213,6 +213,33 @@ export function webPageSchema(opts: {
   };
 }
 
+/**
+ * A map or document image reproduced on a page, credited to its source.
+ * Lets the image surface in Google Images with its caption and credit.
+ */
+export function imageObjectSchema(opts: {
+  path: string;
+  id: string;
+  contentUrl: string;
+  name: string;
+  caption: string;
+  width: number;
+  height: number;
+  creditText: string;
+}): Json {
+  return {
+    "@type": "ImageObject",
+    "@id": `${abs(opts.path)}#${opts.id}`,
+    contentUrl: abs(opts.contentUrl),
+    name: opts.name,
+    caption: opts.caption,
+    width: opts.width,
+    height: opts.height,
+    creditText: opts.creditText,
+    copyrightNotice: opts.creditText,
+  };
+}
+
 /** A geography- or service-scoped service offering, for the local pages. */
 export function localServiceSchema(opts: {
   path: string;
