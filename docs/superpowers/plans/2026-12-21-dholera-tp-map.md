@@ -95,7 +95,7 @@
 **Interfaces:**
 - Consumes: `TileGrid` (Task 1); numbers from Task 2's JSON.
 - Produces:
-  - `type TpScheme = { id: "tps-3" | "tps-5" | string; number: number; name: string; status: string; statusDetail: string; subSchemes: string[]; villages: { name: string; areaSqKm?: number }[]; totalAreaSqKm?: number; plan: string; preview: { src: string; width: number; height: number }; grid: TileGrid; tileBase: string; pdf: string; alt: string; caption: string }`
+  - `type TpScheme = { id: string; number: number; sourceUrl: string; name: string; status: string; statusDetail: string; subSchemes: string[]; villages: { name: string; areaSqKm?: number }[]; totalAreaSqKm?: number; plan: string; preview: { src: string; width: number; height: number }; grid: TileGrid; tileBase: string; pdf: string; alt: string; caption: string }`
   - `tileUrl(scheme: TpScheme, row: number, col: number): string` → `` `${scheme.tileBase}/${row}-${col}.webp` ``
   - `DHOLERA_SCHEMES: TpScheme[]` — TPS-3 then TPS-5, values from spec "Title-block facts".
     - TPS-3: status `"Draft (sanctioned)"`, statusDetail `"Draft sanctioned by the Apex Authority (GIDB) on 24-10-2013, notification no. SIRAA/06/2013/439, subject to the modifications in its Schedule. The plan shown is the OP/FP plan as submitted under s.48(1)."`, subSchemes `["3A","3B","3C-1","3C-2"]`, villages Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi, Dholera (no areas).
@@ -130,7 +130,7 @@
 - Adds to `lib/tp-map/tiles.ts`: `wheelFilter(e: { type: string; ctrlKey: boolean; metaKey: boolean; button?: number; touches?: { length: number } }, k: number): boolean` — d3-zoom filter: wheel only with ctrl/meta; touchstart with 1 touch only when `k > 1`; 2+ touches always; mouse primary button always; dblclick always.
 
 Behaviour:
-- Container: `role="img"`-free `figure` with `aria-label={"Zoomable map: " + scheme.name}`; aspect ratio = preview width/height; overflow hidden; `touch-action: pan-y` when k = 1, `none` when k > 1 (set on the element after each zoom event, since d3-zoom sets `none` on attach).
+- Container: a `figure` (no `role` override) with `aria-label={"Zoomable map: " + scheme.name}`; aspect ratio = preview width/height; overflow hidden; `touch-action: pan-y` when k = 1, `none` when k > 1 (set on the element after each zoom event, since d3-zoom sets `none` on attach).
 - Inner layer `transform: translate(x px, y px) scale(k)`, `transform-origin: 0 0`, `will-change: transform`.
 - Preview `<img src alt width height>` fills the layer; `loading={priority ? "eager" : "lazy"}`, `fetchPriority={priority ? "high" : undefined}`, `decoding="async"`.
 - Tiles: when `shouldLoadDetail` is true, render absolutely positioned `<img>` for `visibleTiles(...)` only (unmount others), `alt=""`, positioned at `col*tileSize/fullWidth*100%` etc. Recompute on zoom end and on resize (`ResizeObserver`), not on every frame.
@@ -140,7 +140,7 @@ Behaviour:
 
 - [ ] **Step 1: Write failing test** for `wheelFilter`: `({type:"wheel",ctrlKey:false,metaKey:false},1)` → false; `({type:"wheel",ctrlKey:true,metaKey:false},1)` → true; `({type:"touchstart",ctrlKey:false,metaKey:false,touches:{length:1}},1)` → false; same with `k=2` → true; `touches:{length:2}` at k=1 → true; `({type:"mousedown",ctrlKey:false,metaKey:false,button:0},1)` → true.
 - [ ] **Step 2: Run** `npm test` — FAIL. **Step 3:** implement `wheelFilter`. **Step 4:** `npm test` — PASS.
-- [ ] **Step 5: Implement** `TpMapViewer`. Mount it temporarily on the page from Task 5 (or build Task 5's page first, then this) — verification is in Task 7.
+- [ ] **Step 5: Implement** `TpMapViewer`. Browser verification happens in Task 7, once the page exists.
 - [ ] **Step 6: Run** `npm run lint` and `npx tsc --noEmit` — clean.
 - [ ] **Step 7: Commit** `git commit -m "Dholera map: zoomable map viewer"`
 
@@ -197,7 +197,7 @@ Metadata: `title: { absolute: DHOLERA_TITLE }`, description, keywords, `alternat
 - Modify: `app/areas/page.tsx` (a card/link to the map page in the "By matter" section or a short "Dholera" block before "Close", using the page's existing link-card pattern)
 - Modify: `components/ui/footer.tsx` (one more `<li>` in the "By Matter" list: "Dholera TP Scheme Map")
 - Modify: `lib/seo/llms.ts` (a line under "## Key pages" for the map page; a short section in `llmsFullTxt` with the scheme facts)
-- Modify: `lib/seo/locations.ts` (FAQ at line ~142 "Do you handle matters outside Ahmedabad city?": add `link: { href: "/dholera-tp-scheme-map", label: "Dholera TP scheme maps" }` if `LocalFaq` supports it — it is `{q,a}` only, so instead add one sentence to the `land-due-diligence-in-gujarat` and `land-acquisition-lawyer-in-gujarat` records' prose only if those records render links; otherwise skip — the footer and areas links are enough)
+- No change to `lib/seo/locations.ts`: `LocalFaq` is `{q,a}` with no link field, and the local pages render no inline links; the footer and `/areas` links carry the internal linking.
 - Modify: `lib/seo/site.ts` (`CONTENT_UPDATED = "2026-12-21"`)
 
 - [ ] **Step 1:** Make the edits.
