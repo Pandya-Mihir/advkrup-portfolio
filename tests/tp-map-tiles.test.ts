@@ -5,6 +5,7 @@ import {
   clampTransform,
   shouldLoadDetail,
   visibleTiles,
+  wheelFilter,
   type TileGrid,
 } from "../lib/tp-map/tiles.ts";
 
@@ -57,4 +58,27 @@ test("clampTransform: centres the map on an axis where it is smaller than the vi
   const tall = { viewportWidth: 1000, viewportHeight: 1000, displayWidth: 1000 };
   const mapH = 1000 * 5651 / 8000;
   assert.equal(clampTransform({ ...tall, x: 0, y: -300, k: 1 }, grid).y, (1000 - mapH) / 2);
+});
+
+test("wheelFilter: plain wheel scrolls the page; ctrl/⌘ + wheel (trackpad pinch) zooms", () => {
+  assert.equal(wheelFilter({ type: "wheel", ctrlKey: false, metaKey: false }, 1), false);
+  assert.equal(wheelFilter({ type: "wheel", ctrlKey: true, metaKey: false }, 1), true);
+  assert.equal(wheelFilter({ type: "wheel", ctrlKey: false, metaKey: true }, 1), true);
+});
+
+test("wheelFilter: touch belongs to the page until the map is zoomed", () => {
+  // At k = 1 a pinch is picked up by the viewer's own handler: d3-zoom only
+  // registers the finger whose touchstart passed the filter, so letting it
+  // see just the second finger would turn a pinch into a one-finger pan.
+  const oneFinger = { type: "touchstart", ctrlKey: false, metaKey: false, touches: { length: 1 } };
+  assert.equal(wheelFilter(oneFinger, 1), false);
+  assert.equal(wheelFilter({ ...oneFinger, touches: { length: 2 } }, 1), false);
+  assert.equal(wheelFilter(oneFinger, 2), true);
+  assert.equal(wheelFilter({ ...oneFinger, touches: { length: 2 } }, 2), true);
+});
+
+test("wheelFilter: primary-button drag and double-click are always the map's", () => {
+  assert.equal(wheelFilter({ type: "mousedown", ctrlKey: false, metaKey: false, button: 0 }, 1), true);
+  assert.equal(wheelFilter({ type: "mousedown", ctrlKey: false, metaKey: false, button: 2 }, 1), false);
+  assert.equal(wheelFilter({ type: "dblclick", ctrlKey: false, metaKey: false, button: 0 }, 1), true);
 });

@@ -78,3 +78,28 @@ export function clampTransform(view: View, grid: TileGrid): { x: number; y: numb
     k: view.k,
   };
 }
+
+export type GestureEvent = {
+  type: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  button?: number;
+  touches?: { length: number };
+};
+
+/**
+ * d3-zoom's event filter. The map sits in a long page, so it only takes the
+ * gestures that cannot mean "scroll the page": a plain wheel scrolls past
+ * the map, while ctrl/⌘ + wheel (how browsers report a trackpad pinch),
+ * mouse drag and double-click zoom it.
+ *
+ * Touch is left to the page until the map is zoomed: one finger scrolls,
+ * and the viewer's own pinch handler takes a pinch from k = 1. d3-zoom only
+ * tracks fingers whose touchstart passed this filter, so it cannot pick up
+ * a pinch halfway through. Once zoomed in, d3-zoom pans and pinches.
+ */
+export function wheelFilter(e: GestureEvent, k: number): boolean {
+  if (e.type === "wheel") return e.ctrlKey || e.metaKey;
+  if (e.type.startsWith("touch")) return k > 1;
+  return (e.button ?? 0) === 0;
+}
