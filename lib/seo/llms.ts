@@ -1,5 +1,12 @@
 import { ADDRESS_LINE, PRACTICE, PRACTICE_AREAS, SITE_URL, abs } from "@/lib/seo/site";
 import { AREA_PAGES, LOCAL_PAGES, PAGE_BY_PRACTICE_AREA, SERVICE_PAGES } from "@/lib/seo/locations";
+import {
+  DHOLERA_DESCRIPTION,
+  DHOLERA_FAQS,
+  DHOLERA_PATH,
+  DHOLERA_SCHEMES,
+  DHOLERA_TITLE,
+} from "@/lib/seo/dholera";
 
 /**
  * /llms.txt and /llms-full.txt — the site, summarised for AI assistants and
@@ -56,6 +63,7 @@ ${contactBlock()}
 - [Areas served](${abs("/areas")}): every area and matter page, Ahmedabad and Gujarat.
 - [Contact](${abs("/contact")}): call, WhatsApp, the enquiry form and the office location.
 - [Journal](${abs("/blog")}): articles on Gujarat land and revenue law.
+- [Dholera TP scheme map](${abs(DHOLERA_PATH)}): ${DHOLERA_DESCRIPTION}
 
 ## Practice areas
 
@@ -91,6 +99,20 @@ ${p.intro.join("\n\n")}
 ${faqs}`;
   }).join("\n\n---\n\n");
 
+  const dholera = `## ${DHOLERA_TITLE}
+
+URL: ${abs(DHOLERA_PATH)}
+
+${DHOLERA_DESCRIPTION}
+
+${DHOLERA_SCHEMES.map(
+    (s) => `- ${s.name}: ${s.status}. ${s.statusDetail} Villages (part): ${s.villages.map((v) => v.name).join(", ")}. Source: ${s.sourceUrl}`
+  ).join("\n")}
+
+### Frequently asked questions
+
+${DHOLERA_FAQS.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`;
+
   return `# ${PRACTICE.name} — ${PRACTICE.tagline} (full text)
 
 > ${summary()}
@@ -108,5 +130,9 @@ ${practiceAreaLines()}
 ---
 
 ${pages}
+
+---
+
+${dholera}
 `;
 }

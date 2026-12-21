@@ -84,7 +84,7 @@ export const PRACTICE = {
  * every page as freshly changed on every deploy; crawlers learn to ignore a
  * lastmod that always moves.
  */
-export const CONTENT_UPDATED = "2026-11-18";
+export const CONTENT_UPDATED = "2026-12-21";
 
 /** Formatted one-line address — use wherever the address is shown as text. */
 export const ADDRESS_LINE = `${PRACTICE.address.street}, ${PRACTICE.address.locality} — ${PRACTICE.address.postalCode}, ${PRACTICE.address.region}, ${PRACTICE.address.countryName}`;

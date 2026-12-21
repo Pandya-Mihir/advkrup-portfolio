@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { ADDRESS_LINE, PRACTICE } from "@/lib/seo/site";
+import { DHOLERA_PATH } from "@/lib/seo/dholera";
 
 /**
  * Where we practise — the index of every local landing page.
@@ -260,6 +261,37 @@ export default function AreasPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* ── Dholera ───────────────────────────────────────────────── */}
+      <section
+        data-rail
+        aria-labelledby="areas-dholera"
+        className="border-t border-[#cdc6b9]/40 bg-[#eeebe5] px-6 py-16 md:px-12 md:py-20"
+      >
+        <FadeUp>
+          <p className="t-eyebrow mb-4">Dholera SIR</p>
+          <Link href={DHOLERA_PATH} className="group flex items-baseline justify-between gap-6">
+            <span>
+              <h2
+                id="areas-dholera"
+                className="t-section mb-3 transition-colors duration-200 group-hover:text-[#fe5545]"
+              >
+                Dholera TP scheme maps
+              </h2>
+              <span className="t-body measure block text-[#161513]/70">
+                DSIRDA&rsquo;s draft TP Scheme 3 and 5 plans, zoomable to the
+                plot number, with what to check before buying land in Dholera.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-[#fe5545] transition-transform duration-300 group-hover:translate-x-1.5"
+            >
+              →
+            </span>
+          </Link>
+        </FadeUp>
       </section>
 
       {/* ── Close ─────────────────────────────────────────────────── */}

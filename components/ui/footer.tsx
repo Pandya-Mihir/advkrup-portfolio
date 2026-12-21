@@ -3,6 +3,7 @@ import { Linkedin, Mail, Phone, MessageCircle, Scale, MapPin } from "lucide-reac
 import { AnimatedDock } from "@/components/ui/animated-dock";
 import { PRACTICE } from "@/lib/seo/site";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
+import { DHOLERA_PATH } from "@/lib/seo/dholera";
 import { NAV_LINKS } from "@/lib/nav";
 
 const socialItems = [
@@ -180,6 +181,14 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href={DHOLERA_PATH}
+                className="t-body-sm text-[#161513]/60 hover:text-[#fe5545] transition-colors duration-200"
+              >
+                Dholera TP Scheme Map
+              </Link>
+            </li>
           </ul>
         </div>
       </nav>
