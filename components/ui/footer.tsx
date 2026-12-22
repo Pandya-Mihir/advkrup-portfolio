@@ -5,6 +5,7 @@ import { PRACTICE } from "@/lib/seo/site";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { DHOLERA_PATH } from "@/lib/seo/dholera";
 import { VILLAGES_PATH } from "@/lib/seo/dholera-villages";
+import { DOCS_PATH } from "@/lib/seo/dholera-docs";
 import { NAV_LINKS } from "@/lib/nav";
 
 const socialItems = [
@@ -196,6 +197,14 @@ export function Footer() {
                 className="t-body-sm text-[#161513]/60 hover:text-[#fe5545] transition-colors duration-200"
               >
                 Dholera Village Maps
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={DOCS_PATH}
+                className="t-body-sm text-[#161513]/60 hover:text-[#fe5545] transition-colors duration-200"
+              >
+                Dholera SIR Documents
               </Link>
             </li>
           </ul>

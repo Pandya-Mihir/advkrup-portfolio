@@ -4,6 +4,7 @@ import { LOCAL_PAGES } from "@/lib/seo/locations";
 import { getAllPosts } from "@/lib/sanity/queries";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, DHOLERA_UPDATED, schemePath } from "@/lib/seo/dholera";
 import { DHOLERA_VILLAGES, VILLAGES_PATH, VILLAGES_UPDATED, villagePath } from "@/lib/seo/dholera-villages";
+import { ACT_PATH, DOCS_PATH, DOCS_UPDATED, DP_PATH, GDCR_PATH } from "@/lib/seo/dholera-docs";
 
 /** Re-generate daily so new blog posts appear without a redeploy. */
 export const revalidate = 86400;
@@ -54,6 +55,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
       images: [abs(v.image.preview.src)],
+    })),
+    // The Dholera SIR documents library and its key documents.
+    ...[DOCS_PATH, DP_PATH, GDCR_PATH, ACT_PATH].map((path) => ({
+      url: abs(path),
+      lastModified: new Date(DOCS_UPDATED),
+      changeFrequency: "monthly" as const,
+      priority: path === DP_PATH ? 0.8 : 0.7,
+      ...(path === DP_PATH ? { images: [abs("/maps/dholera/dholera-development-plan-land-use-map.webp")] } : {}),
     })),
   ];
 

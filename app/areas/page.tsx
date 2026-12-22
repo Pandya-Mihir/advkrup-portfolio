@@ -10,6 +10,7 @@ import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { ADDRESS_LINE, PRACTICE } from "@/lib/seo/site";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
 import { VILLAGES_PATH } from "@/lib/seo/dholera-villages";
+import { DOCS_PATH, DP_PATH } from "@/lib/seo/dholera-docs";
 
 /**
  * Where we practise — the index of every local landing page.
@@ -310,6 +311,22 @@ export default function AreasPage() {
                 className="t-action text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
               >
                 Village survey maps →
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={DP_PATH}
+                className="t-action text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+              >
+                Development Plan →
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={DOCS_PATH}
+                className="t-action text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+              >
+                SIR documents →
               </Link>
             </li>
           </ul>

@@ -31,6 +31,7 @@ import {
 } from "@/lib/seo/dholera";
 import { DholeraDisclaimer, DHOLERA_CREDIT } from "./disclaimer";
 import { VILLAGES_PATH, neighbourSlug } from "@/lib/seo/dholera-villages";
+import { DOCS_PATH, DP_PATH } from "@/lib/seo/dholera-docs";
 
 /**
  * Dholera TP scheme maps — the master page that owns the broad "dholera
@@ -351,6 +352,14 @@ export default function DholeraMapPage() {
             );
           })}
         </ul>
+              <p className="t-body mt-10 flex flex-wrap gap-x-10 gap-y-3">
+          <Link href={DP_PATH} className="t-action transition-colors duration-200 hover:text-[#fe5545]">
+            Development Plan land-use map →
+          </Link>
+          <Link href={DOCS_PATH} className="t-action transition-colors duration-200 hover:text-[#fe5545]">
+            Sanction notifications and gazettes →
+          </Link>
+        </p>
       </section>
 
       {/* ── Village index ──────────────────────────────────────── */}

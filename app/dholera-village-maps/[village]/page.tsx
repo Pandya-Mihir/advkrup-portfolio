@@ -32,6 +32,7 @@ import {
   villageTitle,
 } from "@/lib/seo/dholera-villages";
 import { SurveyToFinalPlot, VILLAGES_CREDIT, VillagesDisclaimer } from "../shared";
+import { DOCS_PATH, SIR_VILLAGE_AREAS } from "@/lib/seo/dholera-docs";
 
 /**
  * One page per Dholera village map — `/dholera-village-maps/<slug>`.
@@ -206,6 +207,15 @@ export default async function VillagePage({ params }: { params: Promise<{ villag
             Source: {VILLAGES_CREDIT}. Marked &ldquo;For official use only&rdquo;.
             The map&rsquo;s header places {v.name} in {v.taluka} taluka,{" "}
             {v.district} district.
+            {SIR_VILLAGE_AREAS[v.name] !== undefined && (
+              <>
+                {" "}The{" "}
+                <Link href={`${DOCS_PATH}#sir-declaration`} className="underline underline-offset-2 hover:text-[#fe5545]">
+                  2009 Dholera SIR declaration
+                </Link>{" "}
+                gives the village&rsquo;s area as {SIR_VILLAGE_AREAS[v.name]} sq km.
+              </>
+            )}
           </p>
           <a
             href={v.download}

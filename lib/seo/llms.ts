@@ -20,6 +20,25 @@ import {
   villageSchemes,
   villageTitle,
 } from "@/lib/seo/dholera-villages";
+import {
+  ACT_DESCRIPTION,
+  ACT_FAQS,
+  ACT_PATH,
+  ACT_TITLE,
+  DHOLERA_DOCS,
+  DOCS_DESCRIPTION,
+  DOCS_FAQS,
+  DOCS_PATH,
+  DOCS_TITLE,
+  DP_DESCRIPTION,
+  DP_FAQS,
+  DP_PATH,
+  DP_TITLE,
+  GDCR_DESCRIPTION,
+  GDCR_FAQS,
+  GDCR_PATH,
+  GDCR_TITLE,
+} from "@/lib/seo/dholera-docs";
 
 /**
  * /llms.txt and /llms-full.txt — the site, summarised for AI assistants and
@@ -80,6 +99,10 @@ ${contactBlock()}
 ${DHOLERA_SCHEMES.map((s) => `- [${s.title}](${abs(schemePath(s))}): ${s.description}`).join("\n")}
 - [Dholera village maps](${abs(VILLAGES_PATH)}): ${VILLAGES_DESCRIPTION}
 ${DHOLERA_VILLAGES.map((v) => `- [${villageTitle(v)}](${abs(villagePath(v))}): ${villageDescription(v)}`).join("\n")}
+- [${DOCS_TITLE}](${abs(DOCS_PATH)}): ${DOCS_DESCRIPTION}
+- [${DP_TITLE}](${abs(DP_PATH)}): ${DP_DESCRIPTION}
+- [${GDCR_TITLE}](${abs(GDCR_PATH)}): ${GDCR_DESCRIPTION}
+- [${ACT_TITLE}](${abs(ACT_PATH)}): ${ACT_DESCRIPTION}
 
 ## Practice areas
 
@@ -157,6 +180,41 @@ ${DHOLERA_VILLAGES.map((v) => {
 
 ${[...VILLAGES_FAQS, ...DHOLERA_VILLAGES.flatMap((v) => villageFaqs(v).slice(1))].map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`;
 
+  const qa = (faqs: { q: string; a: string }[]) => faqs.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n");
+  const docs = `## ${DOCS_TITLE}
+
+URL: ${abs(DOCS_PATH)}
+
+${DOCS_DESCRIPTION}
+
+${DHOLERA_DOCS.map((d) => `- ${d.title} (${d.issuer}${d.number ? `, No. ${d.number}` : ""}, ${d.date}; ${d.language}, ${d.pages} pp.): ${d.summary} PDF: ${abs(d.file)}`).join("\n")}
+
+${qa(DOCS_FAQS)}
+
+### ${DP_TITLE}
+
+URL: ${abs(DP_PATH)}
+
+${DP_DESCRIPTION}
+
+${qa(DP_FAQS)}
+
+### ${GDCR_TITLE}
+
+URL: ${abs(GDCR_PATH)}
+
+${GDCR_DESCRIPTION}
+
+${qa(GDCR_FAQS)}
+
+### ${ACT_TITLE}
+
+URL: ${abs(ACT_PATH)}
+
+${ACT_DESCRIPTION}
+
+${qa(ACT_FAQS)}`;
+
   return `# ${PRACTICE.name} — ${PRACTICE.tagline} (full text)
 
 > ${summary()}
@@ -182,5 +240,9 @@ ${dholera}
 ---
 
 ${villages}
+
+---
+
+${docs}
 `;
 }

@@ -21,6 +21,7 @@ import { HOME_CLIENTS, HOME_FAQS, HOME_FORUMS, HOME_STEPS } from "@/lib/seo/home
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
 import { VILLAGES_PATH } from "@/lib/seo/dholera-villages";
+import { DOCS_PATH, DP_PATH } from "@/lib/seo/dholera-docs";
 
 /** "Advocate in Makarba, Ahmedabad — Land & Property Law" → "Advocate in Makarba, Ahmedabad" */
 const guideLabel = (h1: string) => h1.split(" — ")[0].split(" for ")[0];
@@ -275,7 +276,7 @@ export default function Home() {
           <div className="md:col-span-7">
             <p className="t-body measure text-[#161513]/75">
               DSIRDA&rsquo;s original plot and final plot plans for Draft TP
-              Schemes {DHOLERA_SCHEMES.map((s) => s.number).join(", ").replace(/, (\d+)$/, " and $1")},
+              Schemes 1 to 6,
               zoomable to the survey, original plot and final plot number —
               with what to check before buying a plot in Dholera.
             </p>
@@ -291,9 +292,21 @@ export default function Home() {
             >
               Village survey maps (16 villages) →
             </Link>
+            <Link
+              href={DP_PATH}
+              className="t-action mt-3 block w-fit text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+            >
+              Development Plan land-use map →
+            </Link>
+            <Link
+              href={DOCS_PATH}
+              className="t-action mt-3 block w-fit text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+            >
+              SIR notifications &amp; documents →
+            </Link>
           </div>
         </div>
-        <ul className="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {DHOLERA_SCHEMES.map((s) => (
             <li key={s.slug}>
               <Link href={schemePath(s)} className="group block">
@@ -303,7 +316,7 @@ export default function Home() {
                     alt={s.alt}
                     width={s.preview.width}
                     height={s.preview.height}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     loading="lazy"
                     className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
                   />
