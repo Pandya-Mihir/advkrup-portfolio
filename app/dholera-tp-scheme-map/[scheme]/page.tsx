@@ -24,6 +24,7 @@ import {
   schemePath,
 } from "@/lib/seo/dholera";
 import { DholeraDisclaimer, DHOLERA_CREDIT } from "../disclaimer";
+import { VILLAGES_PATH, neighbourSlug } from "@/lib/seo/dholera-villages";
 
 /**
  * One page per hosted Dholera TP scheme — `/dholera-tp-scheme-map/tps-N`.
@@ -248,7 +249,18 @@ export default async function SchemePage({ params }: { params: Promise<{ scheme:
           <tbody>
             {s.villages.map((v) => (
               <tr key={v.name} className="border-b border-[#cdc6b9]/60">
-                <th scope="row" className="py-3 pr-6 font-normal">{v.name}</th>
+                <th scope="row" className="py-3 pr-6 font-normal">
+                  {neighbourSlug(v.name) ? (
+                    <Link
+                      href={`${VILLAGES_PATH}/${neighbourSlug(v.name)}`}
+                      className="border-b border-[#fe5545]/50 transition-colors duration-200 hover:text-[#fe5545]"
+                    >
+                      {v.name}
+                    </Link>
+                  ) : (
+                    v.name
+                  )}
+                </th>
                 {s.totalAreaSqKm !== undefined && (
                   <>
                     <td className="py-3 pr-6 text-right tabular-nums">{v.areaSqKm?.toFixed(2)}</td>

@@ -8,6 +8,18 @@ import {
   DHOLERA_TITLE,
   schemePath,
 } from "@/lib/seo/dholera";
+import {
+  DHOLERA_VILLAGES,
+  VILLAGES_DESCRIPTION,
+  VILLAGES_FAQS,
+  VILLAGES_PATH,
+  VILLAGES_TITLE,
+  villageDescription,
+  villageFaqs,
+  villagePath,
+  villageSchemes,
+  villageTitle,
+} from "@/lib/seo/dholera-villages";
 
 /**
  * /llms.txt and /llms-full.txt — the site, summarised for AI assistants and
@@ -66,6 +78,8 @@ ${contactBlock()}
 - [Journal](${abs("/blog")}): articles on Gujarat land and revenue law.
 - [Dholera TP scheme maps](${abs(DHOLERA_PATH)}): ${DHOLERA_DESCRIPTION}
 ${DHOLERA_SCHEMES.map((s) => `- [${s.title}](${abs(schemePath(s))}): ${s.description}`).join("\n")}
+- [Dholera village maps](${abs(VILLAGES_PATH)}): ${VILLAGES_DESCRIPTION}
+${DHOLERA_VILLAGES.map((v) => `- [${villageTitle(v)}](${abs(villagePath(v))}): ${villageDescription(v)}`).join("\n")}
 
 ## Practice areas
 
@@ -127,6 +141,21 @@ ${s.legendNotes.map((n) => `- ${n}`).join("\n")}
 ${s.faqs.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`
   ).join("\n\n")}`;
 
+  const villages = `## ${VILLAGES_TITLE}
+
+URL: ${abs(VILLAGES_PATH)}
+
+${VILLAGES_DESCRIPTION}
+
+${DHOLERA_VILLAGES.map((v) => {
+    const tp = villageSchemes(v).map((p) => `TP Scheme ${p.scheme.number}`).join(", ") || "none of TP Schemes 1, 2, 3 or 5";
+    return `- [${v.name} (${v.gujarati})](${abs(villagePath(v))}): ${v.taluka} taluka, ${v.district} district. Dholera TP schemes: ${tp}.`;
+  }).join("\n")}
+
+### Frequently asked questions
+
+${[...VILLAGES_FAQS, ...DHOLERA_VILLAGES.flatMap((v) => villageFaqs(v).slice(1))].map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`;
+
   return `# ${PRACTICE.name} — ${PRACTICE.tagline} (full text)
 
 > ${summary()}
@@ -148,5 +177,9 @@ ${pages}
 ---
 
 ${dholera}
+
+---
+
+${villages}
 `;
 }

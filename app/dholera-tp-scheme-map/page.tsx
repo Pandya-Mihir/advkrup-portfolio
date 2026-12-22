@@ -30,6 +30,7 @@ import {
   villageIndex,
 } from "@/lib/seo/dholera";
 import { DholeraDisclaimer, DHOLERA_CREDIT } from "./disclaimer";
+import { VILLAGES_PATH, neighbourSlug } from "@/lib/seo/dholera-villages";
 
 /**
  * Dholera TP scheme maps — the master page that owns the broad "dholera
@@ -361,13 +362,26 @@ export default function DholeraMapPage() {
           <p className="t-body measure mb-12 text-[#161513]/70">
             Each village below lies partly in the TP schemes listed beside it.
             A village can fall in more than one scheme, so check which scheme
-            your survey number is in.
+            your survey number is in. A linked village name opens its
+            Government of Gujarat village map, to find the survey number first.
           </p>
         </FadeUp>
         <ul className="grid grid-cols-1 border-t border-[#cdc6b9]/60 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-3">
           {villages.map((v) => (
             <li key={v.village} className="flex items-baseline justify-between gap-6 border-b border-[#cdc6b9]/60 py-4">
-              <span className="t-card">{v.village}</span>
+              <span className="t-card">
+                {neighbourSlug(v.village) ? (
+                  <Link
+                    href={`${VILLAGES_PATH}/${neighbourSlug(v.village)}`}
+                    aria-label={`${v.village} village map`}
+                    className="transition-colors duration-200 hover:text-[#fe5545]"
+                  >
+                    {v.village}
+                  </Link>
+                ) : (
+                  v.village
+                )}
+              </span>
               <span className="flex gap-3">
                 {v.schemes.map((n) => {
                   const s = DHOLERA_SCHEMES.find((x) => x.number === n)!;

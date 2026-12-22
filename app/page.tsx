@@ -20,6 +20,7 @@ import { breadcrumbSchema, faqSchema, graph, webPageSchema } from "@/lib/seo/sch
 import { HOME_CLIENTS, HOME_FAQS, HOME_FORUMS, HOME_STEPS } from "@/lib/seo/home";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
+import { VILLAGES_PATH } from "@/lib/seo/dholera-villages";
 
 /** "Advocate in Makarba, Ahmedabad — Land & Property Law" → "Advocate in Makarba, Ahmedabad" */
 const guideLabel = (h1: string) => h1.split(" — ")[0].split(" for ")[0];
@@ -283,6 +284,12 @@ export default function Home() {
               className="t-action mt-6 inline-block text-[var(--color-accent-ink,#a8321f)] transition-colors duration-200 hover:text-[#161513]"
             >
               All Dholera maps &amp; village index →
+            </Link>
+            <Link
+              href={VILLAGES_PATH}
+              className="t-action mt-3 block w-fit text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+            >
+              Village survey maps (16 villages) →
             </Link>
           </div>
         </div>

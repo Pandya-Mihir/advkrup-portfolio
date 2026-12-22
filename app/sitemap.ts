@@ -3,6 +3,7 @@ import { CONTENT_UPDATED, SITE_URL, abs } from "@/lib/seo/site";
 import { LOCAL_PAGES } from "@/lib/seo/locations";
 import { getAllPosts } from "@/lib/sanity/queries";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, DHOLERA_UPDATED, schemePath } from "@/lib/seo/dholera";
+import { DHOLERA_VILLAGES, VILLAGES_PATH, VILLAGES_UPDATED, villagePath } from "@/lib/seo/dholera-villages";
 
 /** Re-generate daily so new blog posts appear without a redeploy. */
 export const revalidate = 86400;
@@ -38,6 +39,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.8,
       images: [abs(s.preview.src)],
+    })),
+    // The Dholera village survey maps — the master page and one per village.
+    {
+      url: abs(VILLAGES_PATH),
+      lastModified: new Date(VILLAGES_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: DHOLERA_VILLAGES.map((v) => abs(v.image.preview.src)),
+    },
+    ...DHOLERA_VILLAGES.map((v) => ({
+      url: abs(villagePath(v)),
+      lastModified: new Date(VILLAGES_UPDATED),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      images: [abs(v.image.preview.src)],
     })),
   ];
 

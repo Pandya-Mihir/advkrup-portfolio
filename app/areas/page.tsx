@@ -9,6 +9,7 @@ import { breadcrumbSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { ADDRESS_LINE, PRACTICE } from "@/lib/seo/site";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
+import { VILLAGES_PATH } from "@/lib/seo/dholera-villages";
 
 /**
  * Where we practise — the index of every local landing page.
@@ -303,6 +304,14 @@ export default function AreasPage() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href={VILLAGES_PATH}
+                className="t-action text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+              >
+                Village survey maps →
+              </Link>
+            </li>
           </ul>
         </FadeUp>
       </section>
