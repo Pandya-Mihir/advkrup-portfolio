@@ -33,7 +33,18 @@ const CONTROLS = [
   { label: "Reset zoom", text: "⟲", factor: 0 },
 ];
 
-export function TpMapViewer({ map, priority = false }: { map: ZoomMap; priority?: boolean }) {
+const TP_NOTE = "Plot numbers: red = final plot, green = original plot, black = survey number.";
+
+export function TpMapViewer({
+  map,
+  priority = false,
+  note = TP_NOTE,
+}: {
+  map: ZoomMap;
+  priority?: boolean;
+  /** What the numbers on the map are, after the gesture help. */
+  note?: string;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<ZoomBehavior<HTMLDivElement, unknown> | null>(null);
@@ -239,7 +250,7 @@ export function TpMapViewer({ map, priority = false }: { map: ZoomMap; priority?
       <figcaption className="t-body-sm mt-3 text-[#161513]/65">
         <span className="[@media(pointer:coarse)]:hidden">Ctrl/⌘ + scroll, double-click or + and − to zoom; drag to move. </span>
         <span className="hidden [@media(pointer:coarse)]:inline">Pinch, or use + and −, to zoom. </span>
-        Plot numbers: red = final plot, green = original plot, black = survey number.
+        {note}
       </figcaption>
     </figure>
   );
