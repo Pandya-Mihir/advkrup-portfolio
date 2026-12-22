@@ -4,6 +4,7 @@ import {
   MAX_ZOOM,
   clampTransform,
   maxZoomFor,
+  pickLevel,
   shouldLoadDetail,
   visibleTiles,
   wheelFilter,
@@ -106,6 +107,42 @@ test("visibleTiles: a phone at the dense map's max zoom never mounts more than f
     for (let fy = 0; fy <= 1; fy += 0.1) {
       const view = { ...phone, x: -fx * (scaledW - 360), y: -fy * (scaledH - 254) };
       assert.ok(visibleTiles(view, dense).length <= 4, `at ${fx},${fy}`);
+    }
+  }
+});
+
+const mid: TileGrid = { fullWidth: 8000, fullHeight: 5656, tileSize: 2000, cols: 4, rows: 3 };
+
+test("pickLevel: preview until it goes soft, then the smallest sharp-enough level", () => {
+  const levels = [mid, dense];
+  assert.equal(pickLevel(levels, 1, 1344, 2, 1600), null);
+  assert.equal(pickLevel(levels, 2, 360, 3, 1600), 0);
+  assert.equal(pickLevel(levels, 27, 360, 3, 1600), 1);
+  assert.equal(pickLevel([grid], 1.5, 1000, 2, 1600), 0);
+});
+
+test("never more than 12 tiles mounted, at any zoom, on any screen", () => {
+  const screens = [
+    { w: 360, h: 254, dpr: 3 },
+    { w: 1024, h: 723, dpr: 2 },
+    { w: 1344, h: 949, dpr: 2 },
+  ];
+  for (const levels of [[grid], [mid, dense]]) {
+    const finest = levels[levels.length - 1];
+    for (const { w, h, dpr } of screens) {
+      for (let k = 1; k <= 40; k += 0.05) {
+        const index = pickLevel(levels, k, w, dpr, 1600);
+        if (index === null) continue;
+        const level = levels[index];
+        const scaledW = w * k;
+        const scaledH = (w * finest.fullHeight / finest.fullWidth) * k;
+        for (const f of [0, 0.5, 1]) {
+          const view = { viewportWidth: w, viewportHeight: h, displayWidth: w, k,
+            x: -f * Math.max(0, scaledW - w), y: -f * Math.max(0, scaledH - h) };
+          const n = visibleTiles(view, level).length;
+          assert.ok(n <= 12, `${finest.fullWidth}px ${w}@${dpr} k=${k.toFixed(2)} level ${index}: ${n} tiles`);
+        }
+      }
     }
   }
 });

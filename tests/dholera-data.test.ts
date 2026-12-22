@@ -9,6 +9,7 @@ import {
   DHOLERA_TITLE,
   getScheme,
   schemePath,
+  tileLevels,
   tileUrl,
   villageIndex,
 } from "../lib/seo/dholera.ts";
@@ -64,10 +65,21 @@ test("the status FAQ claims no current stage the sources do not establish", () =
 
 test("nothing is stated about TPS-1 and TPS-2 that their plans do not say", () => {
   for (const s of DHOLERA_SCHEMES.filter((x) => x.number <= 2)) {
-    const text = [s.statusDetail, s.description, ...s.legendNotes, ...s.faqs.map((f) => f.a)].join(" ");
-    assert.doesNotMatch(text, /deduction|SIRAA/i, s.slug);
+    const text = [
+      s.title, s.h1, s.description, s.statusDetail, ...s.keywords, ...s.legendNotes,
+      ...s.faqs.flatMap((f) => [f.q, f.a]),
+    ].join(" ");
+    // No deduction figure, notification number, sub-scheme or
+    // "subject to modifications" — none of those is on their plans.
+    assert.doesNotMatch(text, /deduction|SIRAA|sub-scheme|\b[24]A\b|modification|activation/i, s.slug);
     assert.deepEqual(s.subSchemes, []);
   }
+});
+
+test("the master status FAQ keeps the TPS-3/5 caveats off TPS-1/2", () => {
+  const faq = DHOLERA_FAQS.find((f) => /final\?$/.test(f.q))!;
+  assert.doesNotMatch(faq.a, /each subject to modifications/);
+  assert.match(faq.a, /your scheme or sub-scheme/);
 });
 
 test("village index lists every scheme a village falls in", () => {
@@ -89,4 +101,22 @@ test("all six Dholera TP schemes are listed; only hosted ones have a page", () =
   for (const s of DHOLERA_ALL_SCHEMES) {
     assert.match(s.sourceUrl, new RegExp(`^https://dholera\\.gujarat\\.gov\\.in/dtps${s.number}/\\d+$`));
   }
+});
+
+test("every resolution level's tiles are in public/, coarsest first", () => {
+  for (const s of DHOLERA_SCHEMES) {
+    const levels = tileLevels(s);
+    assert.deepEqual(levels.at(-1)?.grid, s.grid, s.slug);
+    for (let i = 1; i < levels.length; i++) assert.ok(levels[i - 1].grid.fullWidth < levels[i].grid.fullWidth);
+    for (const { grid, base } of levels) {
+      for (let r = 0; r < grid.rows; r++) {
+        for (let c = 0; c < grid.cols; c++) assert.ok(served(`${base}/${r}-${c}.webp`), `${base}/${r}-${c}.webp`);
+      }
+    }
+  }
+  assert.equal(tileLevels(getScheme("tps-2")!).length, 2);
+});
+
+test("TPS-2's small print gets a deeper zoom", () => {
+  assert.equal(getScheme("tps-2")?.maxZoom, 40);
 });

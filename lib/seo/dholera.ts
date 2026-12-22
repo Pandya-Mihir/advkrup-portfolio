@@ -49,9 +49,17 @@ export type TpScheme = {
   legendNotes: string[];
   faqs: SiteFaq[];
   preview: { src: string; width: number; height: number };
+  /** The finest tile level (the full render). */
   grid: TileGrid;
-  /** Folder of `<row>-<col>.webp` detail tiles. */
+  /** Folder of `<row>-<col>.webp` detail tiles for `grid`. */
   tileBase: string;
+  /**
+   * A coarser tile level for dense renders, mounted at middle zooms so the
+   * viewer never mounts dozens of full-size tiles at once.
+   */
+  midTiles?: { grid: TileGrid; base: string };
+  /** Overrides the width-derived zoom limit where the plan's print is small. */
+  maxZoom?: number;
   pdf: string;
   /** 1200 × 630 link-preview image for the scheme's page. */
   share: string;
@@ -154,7 +162,6 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
       "dholera tp 2 map",
       "dholera tp scheme 2",
       "dholera village tp map",
-      "dholera activation area map",
       "khun dholera map",
       "gorasu dholera map",
     ],
@@ -192,14 +199,21 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
         a: "The draft was submitted under section 48(1) of the Gujarat Town Planning and Urban Development Act, 1976 and section 17 of the Gujarat Special Investment Region Act, 2009, and the Apex Authority (GIDB) sanctioned it on 3 October 2012. The preliminary and final schemes follow the draft, and a final plot can change between stages, so check the current stage on DSIRDA's TP Scheme 2 page before relying on an FP.",
       },
       {
-        q: "Is TP Scheme 2 part of the Dholera activation area?",
-        a: "DSIRDA's own FAQ places the 22.54 sq km activation area under TP 2A and TP 4A — sub-schemes of TP Schemes 2 and 4. Which part of TP Scheme 2 that covers is set out in DSIRDA's TP 2A documents, not on this plan.",
+        q: "Which roads does the TP Scheme 2 plan show?",
+        a: "Its legend shows the existing State Highways No. 20 and 6 and the existing Naliya road, alongside the draft DP and TP roads the scheme lays out, each marked with its width in metres.",
       },
       { q: "How do I find my final plot on the TP Scheme 2 map?", a: FIND_YOUR_FP },
     ],
     preview: { src: files(2).preview, width: 1600, height: 1131 },
     grid: { fullWidth: 18000, fullHeight: 12725, tileSize: 2000, cols: 9, rows: 7 },
     tileBase: files(2).tileBase,
+    midTiles: {
+      grid: { fullWidth: 8000, fullHeight: 5656, tileSize: 2000, cols: 4, rows: 3 },
+      base: `${files(2).tileBase}-8000`,
+    },
+    // Its plot numbers are about 60% the size of the other plans' at the
+    // same render width, so it needs half as much zoom again to read.
+    maxZoom: 40,
     pdf: files(2).pdf,
     share: files(2).share,
     alt: "Dholera Draft TP Scheme 2 map (DSIRDA) — original plot and final plot plan covering Dholera, Gorasu, Khun, Rahatalav, Bhadiyad, Otariya, Bhimtalav, Kadipur, Sandhida and Mundi",
@@ -337,6 +351,11 @@ export function tileUrl(scheme: TpScheme, row: number, col: number): string {
   return `${scheme.tileBase}/${row}-${col}.webp`;
 }
 
+/** Tile levels from coarsest to finest. */
+export function tileLevels(scheme: TpScheme): { grid: TileGrid; base: string }[] {
+  return [...(scheme.midTiles ? [scheme.midTiles] : []), { grid: scheme.grid, base: scheme.tileBase }];
+}
+
 export function schemePath(scheme: TpScheme): string {
   return `${DHOLERA_PATH}/${scheme.slug}`;
 }
@@ -398,7 +417,7 @@ export const DHOLERA_FAQS: SiteFaq[] = [
   },
   {
     q: "Are the Dholera TP schemes on this page final?",
-    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3 and 5 on 24 October 2013 (notifications SIRAA/06/2013/439 and SIRAA/08/2013/441), each subject to modifications. Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your sub-scheme on the DSIRDA site before relying on an FP.",
+    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3 and 5 on 24 October 2013 (notifications SIRAA/06/2013/439 and SIRAA/08/2013/441, both subject to the modifications listed in them). Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your scheme or sub-scheme on the DSIRDA site before relying on an FP.",
   },
   {
     q: "How much land is deducted in the Dholera TP schemes?",

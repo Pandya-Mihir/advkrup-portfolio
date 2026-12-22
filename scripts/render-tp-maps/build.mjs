@@ -26,7 +26,7 @@ const PREVIEW_WIDTH = 1600;
 const SCHEMES = [
   { n: 1, pdf: "reference/dholera-map/OP-FP-Plan-DTPS-1.pdf", scale: 10, rotate: -90, fullWidth: 8000,
     shareCrop: { left: 2600, top: 1900, width: 2400, height: 960 } },
-  { n: 2, pdf: "reference/dholera-map/OP-FP-Plan-DTPS-2.pdf", scale: 16, rotate: -90, fullWidth: 18000,
+  { n: 2, pdf: "reference/dholera-map/OP-FP-Plan-DTPS-2.pdf", scale: 16, rotate: -90, fullWidth: 18000, midWidth: 8000,
     shareCrop: { left: 6750, top: 5400, width: 2400, height: 960 } },
   { n: 3, pdf: "reference/dholera-map/DSIRDA_Draft_TPS-3_Plan3_OP_FP.pdf", scale: 5, rotate: 0, fullWidth: 8000,
     shareCrop: { left: 4300, top: 1900, width: 2400, height: 960 } },
@@ -40,7 +40,7 @@ const tmp = mkdtempSync(join(tmpdir(), "tp-maps-"));
 mkdirSync(OUT, { recursive: true });
 
 try {
-  for (const { n, pdf, scale, rotate, fullWidth: width, shareCrop } of SCHEMES) {
+  for (const { n, pdf, scale, rotate, fullWidth: width, midWidth, shareCrop } of SCHEMES) {
     const base = `dholera-tp-scheme-${n}-map`;
     const raw = join(tmp, `${base}.png`);
     execFileSync("swift", [join(ROOT, "scripts/render-tp-maps/render-pdf.swift"), join(ROOT, pdf), raw, String(scale)]);
@@ -52,20 +52,16 @@ try {
     const preview = await big(full.data).resize({ width: PREVIEW_WIDTH }).webp({ quality: 75 })
       .toFile(join(OUT, `${base}.webp`));
 
-    const tilesDir = join(OUT, `${base}-tiles`);
-    rmSync(tilesDir, { recursive: true, force: true });
-    mkdirSync(tilesDir);
-    const cols = Math.ceil(fullWidth / TILE);
-    const rows = Math.ceil(fullHeight / TILE);
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const left = col * TILE;
-        const top = row * TILE;
-        await big(full.data)
-          .extract({ left, top, width: Math.min(TILE, fullWidth - left), height: Math.min(TILE, fullHeight - top) })
-          .webp({ quality: 70 })
-          .toFile(join(tilesDir, `${row}-${col}.webp`));
-      }
+    const { cols, rows } = await writeTiles(full.data, fullWidth, fullHeight, join(OUT, `${base}-tiles`));
+
+    // A coarser level for dense renders, so middle zooms never mount dozens
+    // of full-size tiles (see pickLevel in lib/tp-map/tiles.ts).
+    let mid = null;
+    if (midWidth) {
+      const m = await big(full.data).resize({ width: midWidth }).png({ compressionLevel: 1 })
+        .toBuffer({ resolveWithObject: true });
+      mid = { fullWidth: m.info.width, fullHeight: m.info.height,
+        ...(await writeTiles(m.data, m.info.width, m.info.height, join(OUT, `${base}-tiles-${midWidth}`))) };
     }
 
     copyFileSync(join(ROOT, pdf), join(OUT, `dholera-draft-tp-scheme-${n}-op-fp-map.pdf`));
@@ -79,11 +75,30 @@ try {
 
     console.log(JSON.stringify({
       scheme: n, fullWidth, fullHeight, cols, rows,
-      previewWidth: preview.width, previewHeight: preview.height,
+      previewWidth: preview.width, previewHeight: preview.height, mid,
     }));
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
+}
+
+/** Cuts a render into TILE-px WebP tiles named `<row>-<col>.webp`. */
+async function writeTiles(png, width, height, dir) {
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir);
+  const cols = Math.ceil(width / TILE);
+  const rows = Math.ceil(height / TILE);
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const left = col * TILE;
+      const top = row * TILE;
+      await big(png)
+        .extract({ left, top, width: Math.min(TILE, width - left), height: Math.min(TILE, height - top) })
+        .webp({ quality: 70 })
+        .toFile(join(dir, `${row}-${col}.webp`));
+    }
+  }
+  return { cols, rows };
 }
 
 /** 1200 × 630 crop of a dense plot area with a title band, for link previews. */

@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { select, zoom, zoomIdentity, zoomTransform, type ZoomBehavior } from "d3";
 import {
   clampTransform,
   maxZoomFor,
-  shouldLoadDetail,
+  pickLevel,
   visibleTiles,
   wheelFilter,
 } from "@/lib/tp-map/tiles";
-import { tileUrl, type TpScheme } from "@/lib/seo/dholera";
+import { tileLevels, type TpScheme } from "@/lib/seo/dholera";
 
 /**
  * A zoomable TP scheme map.
  *
  * The 1600 px preview is a real <img> in the server HTML — it is what search
  * engines index and what a visitor sees first. Zooming past the point where
- * the preview would be upscaled mounts the 2000 px tiles of the 8000 px
- * render, and only the ones in view: a whole 45 MP render decoded at once is
- * what crashes mobile Safari.
+ * the preview would be upscaled mounts 2000 px tiles from the smallest render
+ * level still sharp at that zoom (see pickLevel), and only the ones in view:
+ * a whole 45 MP render — or dozens of tiles of an 18000 px one — decoded at
+ * once is what crashes mobile Safari.
  *
  * Gestures are split with the page it sits in (see wheelFilter): a plain
  * wheel or one-finger swipe scrolls past an unzoomed map; ctrl/⌘ + wheel,
@@ -35,10 +36,16 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
   const layerRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<ZoomBehavior<HTMLDivElement, unknown> | null>(null);
   const tileKeyRef = useRef("");
-  const [tiles, setTiles] = useState<{ row: number; col: number }[]>([]);
+  // The level being shown and its tiles in view; level -1 = preview only.
+  const [tiles, setTiles] = useState<{ level: number; cells: { row: number; col: number }[] }>({
+    level: -1,
+    cells: [],
+  });
   const [zoomed, setZoomed] = useState(false);
 
   const { grid, preview } = scheme;
+  const maxZoom = scheme.maxZoom ?? maxZoomFor(grid);
+  const levels = useMemo(() => tileLevels(scheme), [scheme]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -54,7 +61,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     });
 
     const behavior = zoom<HTMLDivElement, unknown>()
-      .scaleExtent([1, maxZoomFor(grid)])
+      .scaleExtent([1, maxZoom])
       .filter((event) => wheelFilter(event, zoomTransform(frame).k))
       .constrain((t) => {
         const c = clampTransform(view(t), grid);
@@ -66,13 +73,18 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
         frame.style.touchAction = t.k > 1 ? "none" : "pan-y";
         setZoomed(t.k > 1);
 
-        const next = shouldLoadDetail(t.k, frame.clientWidth, window.devicePixelRatio || 1, preview.width)
-          ? visibleTiles(view(t), grid)
-          : [];
-        const key = next.map((tile) => `${tile.row}-${tile.col}`).join(",");
+        const level = pickLevel(
+          levels.map((l) => l.grid),
+          t.k,
+          frame.clientWidth,
+          window.devicePixelRatio || 1,
+          preview.width
+        );
+        const cells = level === null ? [] : visibleTiles(view(t), levels[level].grid);
+        const key = `${level}:${cells.map((tile) => `${tile.row}-${tile.col}`).join(",")}`;
         if (key !== tileKeyRef.current) {
           tileKeyRef.current = key;
-          setTiles(next);
+          setTiles({ level: level ?? -1, cells });
         }
       });
 
@@ -122,7 +134,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
       frame.removeEventListener("touchcancel", onTouchEnd);
       sel.on(".zoom", null);
     };
-  }, [grid, preview.width]);
+  }, [levels, grid, maxZoom, preview.width]);
 
   const zoomBy = (factor: number) => {
     const frame = frameRef.current;
@@ -159,23 +171,24 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
             draggable={false}
             className="absolute inset-0 h-full w-full"
           />
-          {tiles.map(({ row, col }) => {
-            const left = col * grid.tileSize;
-            const top = row * grid.tileSize;
+          {tiles.cells.map(({ row, col }) => {
+            const { grid: g, base } = levels[tiles.level];
+            const left = col * g.tileSize;
+            const top = row * g.tileSize;
             return (
               // eslint-disable-next-line @next/next/no-img-element -- detail tile, positioned in map space
               <img
-                key={`${row}-${col}`}
-                src={tileUrl(scheme, row, col)}
+                key={`${tiles.level}-${row}-${col}`}
+                src={`${base}/${row}-${col}.webp`}
                 alt=""
                 decoding="async"
                 draggable={false}
                 className="absolute"
                 style={{
-                  left: pct(left, grid.fullWidth),
-                  top: pct(top, grid.fullHeight),
-                  width: pct(Math.min(grid.tileSize, grid.fullWidth - left), grid.fullWidth),
-                  height: pct(Math.min(grid.tileSize, grid.fullHeight - top), grid.fullHeight),
+                  left: pct(left, g.fullWidth),
+                  top: pct(top, g.fullHeight),
+                  width: pct(Math.min(g.tileSize, g.fullWidth - left), g.fullWidth),
+                  height: pct(Math.min(g.tileSize, g.fullHeight - top), g.fullHeight),
                 }}
               />
             );

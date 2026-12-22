@@ -113,3 +113,23 @@ export function wheelFilter(e: GestureEvent, k: number): boolean {
   if (e.type.startsWith("touch")) return k > 1;
   return (e.button ?? 0) === 0;
 }
+
+/**
+ * Which resolution level to mount, or null for the preview alone. `levels`
+ * runs from coarsest to finest. The smallest level that is still sharp at
+ * this zoom wins, so a dense render is never mounted at a zoom where most of
+ * it is on screen: one step past the preview on an 18000 px map would
+ * otherwise mount 20–63 full-size tiles and exhaust mobile Safari's memory.
+ */
+export function pickLevel(
+  levels: TileGrid[],
+  k: number,
+  displayWidth: number,
+  dpr: number,
+  previewWidth: number
+): number | null {
+  if (!shouldLoadDetail(k, displayWidth, dpr, previewWidth)) return null;
+  const needed = k * displayWidth * dpr;
+  const index = levels.findIndex((level) => level.fullWidth * 1.25 >= needed);
+  return index === -1 ? levels.length - 1 : index;
+}

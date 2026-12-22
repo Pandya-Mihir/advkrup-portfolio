@@ -106,7 +106,7 @@ const CHECKLIST = [
   },
   {
     heading: "The scheme's stage",
-    body: "All four schemes on this page are sanctioned drafts; preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
+    body: "All four schemes on this page are sanctioned drafts, and for TP Schemes 3 and 5 preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
   },
   {
     heading: "The deduction",
