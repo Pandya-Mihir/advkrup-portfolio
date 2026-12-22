@@ -385,7 +385,7 @@ export const DHOLERA_KEYWORDS = [
   "dholera sir map",
 ];
 /** The date these pages' facts were last checked against the DSIRDA site. */
-export const DHOLERA_UPDATED = "2026-12-21";
+export const DHOLERA_UPDATED = "2026-12-22";
 
 export const DHOLERA_FAQS: SiteFaq[] = [
   {

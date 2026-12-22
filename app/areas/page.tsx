@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
 import { ADDRESS_LINE, PRACTICE } from "@/lib/seo/site";
-import { DHOLERA_PATH } from "@/lib/seo/dholera";
+import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
 
 /**
  * Where we practise — the index of every local landing page.
@@ -280,8 +280,9 @@ export default function AreasPage() {
                 Dholera TP scheme maps
               </h2>
               <span className="t-body measure block text-[#161513]/70">
-                DSIRDA&rsquo;s draft TP Scheme 3 and 5 plans, zoomable to the
-                plot number, with what to check before buying land in Dholera.
+                DSIRDA&rsquo;s draft TP Scheme 1, 2, 3 and 5 plans, zoomable to
+                the plot number, with what to check before buying land in
+                Dholera.
               </span>
             </span>
             <span
@@ -291,6 +292,18 @@ export default function AreasPage() {
               →
             </span>
           </Link>
+          <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            {DHOLERA_SCHEMES.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  href={schemePath(s)}
+                  className="t-action text-[#161513]/70 transition-colors duration-200 hover:text-[#fe5545]"
+                >
+                  TP Scheme {s.number} map →
+                </Link>
+              </li>
+            ))}
+          </ul>
         </FadeUp>
       </section>
 

@@ -186,7 +186,7 @@ export function Footer() {
                 href={DHOLERA_PATH}
                 className="t-body-sm text-[#161513]/60 hover:text-[#fe5545] transition-colors duration-200"
               >
-                Dholera TP Scheme Map
+                Dholera TP Scheme Maps
               </Link>
             </li>
           </ul>

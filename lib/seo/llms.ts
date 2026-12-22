@@ -6,6 +6,7 @@ import {
   DHOLERA_PATH,
   DHOLERA_SCHEMES,
   DHOLERA_TITLE,
+  schemePath,
 } from "@/lib/seo/dholera";
 
 /**
@@ -63,7 +64,8 @@ ${contactBlock()}
 - [Areas served](${abs("/areas")}): every area and matter page, Ahmedabad and Gujarat.
 - [Contact](${abs("/contact")}): call, WhatsApp, the enquiry form and the office location.
 - [Journal](${abs("/blog")}): articles on Gujarat land and revenue law.
-- [Dholera TP scheme map](${abs(DHOLERA_PATH)}): ${DHOLERA_DESCRIPTION}
+- [Dholera TP scheme maps](${abs(DHOLERA_PATH)}): ${DHOLERA_DESCRIPTION}
+${DHOLERA_SCHEMES.map((s) => `- [${s.title}](${abs(schemePath(s))}): ${s.description}`).join("\n")}
 
 ## Practice areas
 
@@ -106,12 +108,24 @@ URL: ${abs(DHOLERA_PATH)}
 ${DHOLERA_DESCRIPTION}
 
 ${DHOLERA_SCHEMES.map(
-    (s) => `- ${s.name}: ${s.status}. ${s.statusDetail} Villages (part): ${s.villages.map((v) => v.name).join(", ")}. Source: ${s.sourceUrl}`
+    (s) => `- [${s.name}](${abs(schemePath(s))}): ${s.status}. ${s.statusDetail} Villages (part): ${s.villages.map((v) => v.name).join(", ")}. Source: ${s.sourceUrl}`
   ).join("\n")}
 
 ### Frequently asked questions
 
-${DHOLERA_FAQS.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`;
+${DHOLERA_FAQS.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}
+
+${DHOLERA_SCHEMES.map(
+    (s) => `### ${s.h1}
+
+URL: ${abs(schemePath(s))}
+
+${s.description}
+
+${s.legendNotes.map((n) => `- ${n}`).join("\n")}
+
+${s.faqs.map((f) => `**Q: ${f.q}**\n\nA: ${f.a}`).join("\n\n")}`
+  ).join("\n\n")}`;
 
   return `# ${PRACTICE.name} — ${PRACTICE.tagline} (full text)
 

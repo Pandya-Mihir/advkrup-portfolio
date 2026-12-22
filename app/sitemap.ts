@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { CONTENT_UPDATED, SITE_URL, abs } from "@/lib/seo/site";
 import { LOCAL_PAGES } from "@/lib/seo/locations";
 import { getAllPosts } from "@/lib/sanity/queries";
-import { DHOLERA_PATH, DHOLERA_SCHEMES, DHOLERA_UPDATED } from "@/lib/seo/dholera";
+import { DHOLERA_PATH, DHOLERA_SCHEMES, DHOLERA_UPDATED, schemePath } from "@/lib/seo/dholera";
 
 /** Re-generate daily so new blog posts appear without a redeploy. */
 export const revalidate = 86400;
@@ -22,8 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The hub for every local landing page (it was the homepage's last panel).
     { url: abs("/areas"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: abs("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    // The Dholera TP scheme maps, listed as images too so they can surface
-    // in Google Images for "dholera map" searches.
+    // The Dholera TP scheme maps — the master page and one page per scheme
+    // — listed with their map images so those can surface in Google Images
+    // for "dholera map" searches.
     {
       url: abs(DHOLERA_PATH),
       lastModified: new Date(DHOLERA_UPDATED),
@@ -31,6 +32,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
       images: DHOLERA_SCHEMES.map((s) => abs(s.preview.src)),
     },
+    ...DHOLERA_SCHEMES.map((s) => ({
+      url: abs(schemePath(s)),
+      lastModified: new Date(DHOLERA_UPDATED),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+      images: [abs(s.preview.src)],
+    })),
   ];
 
   // Local landing pages. Area pages outrank service pages on priority only
