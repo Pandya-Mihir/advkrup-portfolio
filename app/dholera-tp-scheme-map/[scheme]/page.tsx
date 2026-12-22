@@ -5,7 +5,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { HeroReveal, FadeUp, DrawLine } from "@/components/ui/animations";
 import { WordReveal } from "@/components/ui/parallax";
-import { TpMapViewer } from "@/components/ui/tp-map-viewer";
+import { TpMapPlans } from "@/components/ui/tp-map-plans";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqSection } from "@/components/seo/faq-section";
 import {
@@ -204,7 +204,7 @@ export default async function SchemePage({ params }: { params: Promise<{ scheme:
 
         <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-        <TpMapViewer map={s} priority />
+        <TpMapPlans map={s} plans={s.plans ?? []} priority />
 
         <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-baseline md:gap-10">
           <p className="t-body-sm text-[#161513]/75">{s.caption}</p>

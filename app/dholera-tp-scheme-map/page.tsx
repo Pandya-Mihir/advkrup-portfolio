@@ -4,7 +4,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { HeroReveal, FadeUp, DrawLine } from "@/components/ui/animations";
 import { WordReveal } from "@/components/ui/parallax";
-import { TpMapViewer } from "@/components/ui/tp-map-viewer";
+import { TpMapPlans } from "@/components/ui/tp-map-plans";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqSection } from "@/components/seo/faq-section";
 import {
@@ -258,7 +258,7 @@ export default function DholeraMapPage() {
 
           <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-          <TpMapViewer map={s} priority={i === 0} />
+          <TpMapPlans map={s} plans={s.plans ?? []} priority={i === 0} />
 
           <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div>
