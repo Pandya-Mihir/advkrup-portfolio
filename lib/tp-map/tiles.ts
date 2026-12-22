@@ -115,6 +115,18 @@ export function wheelFilter(e: GestureEvent, k: number): boolean {
 }
 
 /**
+ * d3-zoom's wheelDelta: log2 of the scale change for one wheel event. The
+ * rate is d3-zoom's own (×10 with a modifier, so a trackpad pinch's many
+ * small events feel natural), capped at half a power of two per event: a
+ * ctrl/⌘ + mouse-wheel notch would otherwise zoom 4×, and two notches would
+ * jump from the whole map to the ceiling.
+ */
+export function wheelStep(e: { deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean }): number {
+  const step = -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey || e.metaKey ? 10 : 1);
+  return Math.max(-0.5, Math.min(0.5, step));
+}
+
+/**
  * Which resolution level to mount, or null for the preview alone. `levels`
  * runs from coarsest to finest. The smallest level that is still sharp at
  * this zoom wins, so a dense render is never mounted at a zoom where most of

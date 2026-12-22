@@ -8,6 +8,7 @@ import {
   pickLevel,
   visibleTiles,
   wheelFilter,
+  wheelStep,
 } from "@/lib/tp-map/tiles";
 import { tileLevels, type TpScheme } from "@/lib/seo/dholera";
 
@@ -42,6 +43,8 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     cells: [],
   });
   const [zoomed, setZoomed] = useState(false);
+  // "Hold Ctrl/⌘ to zoom", shown when the wheel scrolls the page over the map.
+  const [hint, setHint] = useState({ shown: false, key: "Ctrl" });
 
   const { grid, preview } = scheme;
   const maxZoom = scheme.maxZoom ?? maxZoomFor(grid);
@@ -63,6 +66,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     const behavior = zoom<HTMLDivElement, unknown>()
       .scaleExtent([1, maxZoom])
       .filter((event) => wheelFilter(event, zoomTransform(frame).k))
+      .wheelDelta(wheelStep)
       .constrain((t) => {
         const c = clampTransform(view(t), grid);
         return zoomIdentity.translate(c.x, c.y).scale(c.k);
@@ -115,6 +119,16 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     const onTouchEnd = (e: TouchEvent) => {
       if (e.touches.length < 2) pinch = null;
     };
+    // A plain wheel scrolls the page, so say how to zoom instead — the same
+    // overlay Google Maps embeds show.
+    let hintTimer: number | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      setHint({ shown: true, key: /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl" });
+      window.clearTimeout(hintTimer);
+      hintTimer = window.setTimeout(() => setHint((h) => ({ ...h, shown: false })), 1200);
+    };
+    frame.addEventListener("wheel", onWheel, { passive: true });
     frame.addEventListener("touchstart", onTouchStart, { passive: true });
     frame.addEventListener("touchmove", onTouchMove, { passive: false });
     frame.addEventListener("touchend", onTouchEnd);
@@ -128,6 +142,8 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
 
     return () => {
       resize.disconnect();
+      window.clearTimeout(hintTimer);
+      frame.removeEventListener("wheel", onWheel);
       frame.removeEventListener("touchstart", onTouchStart);
       frame.removeEventListener("touchmove", onTouchMove);
       frame.removeEventListener("touchend", onTouchEnd);
@@ -193,6 +209,15 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
               />
             );
           })}
+        </div>
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-[#161513]/45 px-6 text-center transition-opacity duration-300 ${
+            hint.shown ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <span className="t-body text-[#f6f4f0]">Hold {hint.key} and scroll to zoom the map</span>
         </div>
 
         <div className="absolute right-3 top-3 flex flex-col gap-1">

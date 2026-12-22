@@ -8,6 +8,7 @@ import {
   shouldLoadDetail,
   visibleTiles,
   wheelFilter,
+  wheelStep,
   type TileGrid,
 } from "../lib/tp-map/tiles.ts";
 
@@ -72,6 +73,25 @@ test("wheelFilter: plain wheel scrolls the page; ctrl/⌘ + wheel (trackpad pinc
   assert.equal(wheelFilter({ type: "wheel", ctrlKey: false, metaKey: false }, 1), false);
   assert.equal(wheelFilter({ type: "wheel", ctrlKey: true, metaKey: false }, 1), true);
   assert.equal(wheelFilter({ type: "wheel", ctrlKey: false, metaKey: true }, 1), true);
+});
+
+test("wheelStep: one ctrl + mouse-wheel notch zooms about 1.4x, not 4x", () => {
+  // A mouse notch is deltaY 100 in pixel mode (deltaMode 0) or 3 lines (1).
+  // d3-zoom's default turns a ctrl notch into 2^2 = 4x, so two notches went
+  // from the whole map straight to the 12x ceiling.
+  const notch = (deltaY: number, deltaMode: number, ctrlKey = true, metaKey = false) =>
+    wheelStep({ deltaY, deltaMode, ctrlKey, metaKey });
+  for (const [deltaY, deltaMode] of [[-100, 0], [-120, 0], [-3, 1]]) {
+    assert.ok(2 ** notch(deltaY, deltaMode) <= 1.5, `${deltaY}/${deltaMode} in`);
+    assert.ok(2 ** notch(deltaY, deltaMode) >= 1.3, `${deltaY}/${deltaMode} in`);
+    assert.ok(2 ** notch(-deltaY, deltaMode) >= 1 / 1.5, `${deltaY}/${deltaMode} out`);
+  }
+  assert.ok(2 ** notch(-100, 0, false, true) >= 1.3, "⌘ + wheel zooms like ctrl + wheel");
+});
+
+test("wheelStep: a trackpad pinch keeps d3-zoom's own rate", () => {
+  // A pinch arrives as many small ctrl + wheel events.
+  assert.equal(wheelStep({ deltaY: -4, deltaMode: 0, ctrlKey: true, metaKey: false }), 0.08);
 });
 
 test("wheelFilter: touch belongs to the page until the map is zoomed", () => {
