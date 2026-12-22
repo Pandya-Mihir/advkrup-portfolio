@@ -1,5 +1,5 @@
-import { Inter, Playfair_Display } from "next/font/google";
-// import localFont from "next/font/local";   ← uncomment for Alliance
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Site typography — one family, everywhere.
@@ -55,11 +55,18 @@ const alliance = localFont({
  * the other carries the reading — and that only works if they are visibly
  * unalike. 400 and 500 only; it never sets body copy.
  * ──────────────────────────────────────────────────────────────────────── */
-const displaySerif = Playfair_Display({
-  subsets: ["latin"],
+// Self-hosted, not next/font/google: for Playfair, Google intermittently
+// serves `fonts.gstatic.com/l/font?kit=…&skey=…` URLs, whose extra `&`
+// breaks Turbopack's font import ("next/font/google queries have exactly
+// one entry") and takes the whole site down in dev and in some builds.
+// The files are Google's own latin woff2s (SIL Open Font License).
+const displaySerif = localFont({
   variable: "--font-serif-display",
   display: "swap",
-  weight: ["400", "500"],
+  src: [
+    { path: "../app/fonts/PlayfairDisplay-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "../app/fonts/PlayfairDisplay-500-latin.woff2", weight: "500", style: "normal" },
+  ],
 });
 
 export const siteFont = inter;
