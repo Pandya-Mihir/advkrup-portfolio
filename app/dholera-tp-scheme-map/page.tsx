@@ -107,7 +107,7 @@ const CHECKLIST = [
   },
   {
     heading: "The scheme's stage",
-    body: "All four schemes on this page are sanctioned drafts, and for TP Schemes 3 and 5 preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
+    body: "All six schemes on this page are sanctioned drafts, and for TP Schemes 3 and 5 preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
   },
   {
     heading: "The deduction",
@@ -199,14 +199,14 @@ export default function DholeraMapPage() {
               <WordReveal text="plot by plot." delay={0.3} />
             </span>
             <span className="t-hero-sub measure-wide mt-7 block">
-              Dholera TP Scheme Maps — Draft TPS 1, 2, 3 and 5 (DSIRDA)
+              Dholera TP Scheme Maps — Draft TPS 1 to 6 (DSIRDA)
             </span>
           </h1>
 
           <FadeUp delay={0.5}>
             <p className="t-lede measure">
               DSIRDA&rsquo;s original plot and final plot plans for Draft TP
-              Schemes 1, 2, 3 and 5, covering {villages.length} villages and
+              Schemes 1 to 6, covering {villages.length} villages and
               zoomable down to the plot number. Find your village, read the
               final plot the scheme allots against your survey number, and see
               what to check before you buy land in Dholera — from a land and

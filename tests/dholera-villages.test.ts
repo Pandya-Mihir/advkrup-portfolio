@@ -58,16 +58,16 @@ test("villageSchemes: the hosted TP schemes covering each village, with areas", 
   assert.equal(villageSchemes(v("ambli"))[0].areaSqKm, 35.18);
   assert.deepEqual(nums("kadipur"), [1, 2]);
   assert.deepEqual(nums("otariya"), [2, 3]);
-  assert.deepEqual(nums("bavaliyari"), [5]);
-  for (const slug of ["bhangadh", "mahadevpura", "mingalpur"]) assert.deepEqual(nums(slug), [], slug);
+  assert.deepEqual(nums("bavaliyari"), [5, 6]);
+  assert.deepEqual(nums("bhangadh"), [4, 6]);
+  assert.deepEqual(nums("mahadevpura"), [4]);
+  assert.deepEqual(nums("mingalpur"), [6]);
 });
 
-test("a village no hosted plan covers is never placed in a particular scheme", () => {
-  for (const slug of ["bhangadh", "mahadevpura", "mingalpur"]) {
-    const text = [villageDescription(v(slug)), ...villageFaqs(v(slug)).map((f) => f.a)].join(" ");
-    assert.doesNotMatch(text, /TP Scheme \d/, slug);
-    assert.match(text, /not covered by TP Schemes 1, 2, 3 or 5/, slug);
-  }
+test("with TP Schemes 1 to 6 hosted, every village links to a scheme", () => {
+  for (const x of DHOLERA_VILLAGES) assert.ok(villageSchemes(x).length > 0, x.slug);
+  const text = DHOLERA_VILLAGES.flatMap((x) => [villageDescription(x), ...villageFaqs(x).map((f) => f.a)]).join(" ");
+  assert.doesNotMatch(text, /not covered/);
 });
 
 test("neighbourSlug links only villages that have a page, under either spelling", () => {
@@ -104,5 +104,5 @@ test("every village's taluka is given as printed on the map, not as a current fa
 });
 
 test("the meta description links to the TP map rather than claiming to contain it", () => {
-  assert.match(villageDescription(v("kadipur")), /links to its Dholera TP Scheme 1 and TP Scheme 2 maps/);
+  assert.match(villageDescription(v("kadipur")), /links to its Dholera TP Schemes 1 and 2 maps/);
 });

@@ -149,7 +149,7 @@ ${VILLAGES_DESCRIPTION}
 
 ${DHOLERA_VILLAGES.map((v) => {
     const tp = villageSchemes(v).map((p) => `TP Scheme ${p.scheme.number}`).join(", ") ||
-      "none on this site (not covered by TP Schemes 1, 2, 3 or 5; check the scheme with DSIRDA)";
+      "none on this site (check the scheme with DSIRDA)";
     return `- [${v.name} (${v.gujarati})](${abs(villagePath(v))}): ${v.taluka} taluka, ${v.district} district, as printed on the map. Dholera TP scheme maps on this site: ${tp}.`;
   }).join("\n")}
 

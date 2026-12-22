@@ -25,11 +25,49 @@ test("every scheme's preview, share image, PDF and tiles are in public/", () => 
   }
 });
 
-test("four hosted schemes, one page each", () => {
-  assert.deepEqual(DHOLERA_SCHEMES.map((s) => s.slug), ["tps-1", "tps-2", "tps-3", "tps-5"]);
+test("all six schemes hosted, one page each", () => {
+  assert.deepEqual(DHOLERA_SCHEMES.map((s) => s.slug), ["tps-1", "tps-2", "tps-3", "tps-4", "tps-5", "tps-6"]);
   assert.equal(schemePath(DHOLERA_SCHEMES[1]), "/dholera-tp-scheme-map/tps-2");
   assert.equal(getScheme("tps-5")?.number, 5);
-  assert.equal(getScheme("tps-4"), undefined);
+  assert.equal(getScheme("tps-7"), undefined);
+});
+
+test("TPS-4 and TPS-6 claim no stage beyond the sanctioned draft", () => {
+  for (const s of DHOLERA_SCHEMES.filter((x) => x.number === 4 || x.number === 6)) {
+    const text = [s.title, s.h1, s.description, s.statusDetail, ...s.legendNotes, ...s.faqs.flatMap((f) => [f.q, f.a])].join(" ");
+    assert.doesNotMatch(text, /final scheme|preliminary|deduction|sub-scheme/i, s.slug);
+    assert.match(s.statusDetail, /SIRAA\/0[79]\/2013\/44[02]/);
+  }
+});
+
+test("a scheme's village areas add up to its total", () => {
+  for (const s of DHOLERA_SCHEMES) {
+    if (s.totalAreaSqKm === undefined) continue;
+    const sum = s.villages.reduce((a, v) => a + (v.areaSqKm ?? 0), 0);
+    assert.ok(Math.abs(sum - s.totalAreaSqKm) < 0.02, `${s.slug}: ${sum} vs ${s.totalAreaSqKm}`);
+  }
+  assert.equal(getScheme("tps-3")?.totalAreaSqKm, 66.6);
+});
+
+test("OP and FP plans: where the folder has them, with their files", () => {
+  const kinds = (slug: string) => (getScheme(slug)?.plans ?? []).map((p) => p.kind);
+  assert.deepEqual(kinds("tps-1"), ["fp"]);
+  assert.deepEqual(kinds("tps-2"), []);
+  assert.deepEqual(kinds("tps-3"), ["op", "fp"]);
+  assert.deepEqual(kinds("tps-4"), ["fp"]);
+  assert.deepEqual(kinds("tps-5"), ["op", "fp"]);
+  assert.deepEqual(kinds("tps-6"), ["op", "fp"]);
+  for (const s of DHOLERA_SCHEMES) {
+    for (const p of s.plans ?? []) {
+      assert.ok(served(p.pdf), p.pdf);
+      assert.ok(served(p.map.preview.src), p.map.preview.src);
+      for (const { grid, base } of tileLevels(p.map)) {
+        for (let r = 0; r < grid.rows; r++) {
+          for (let c = 0; c < grid.cols; c++) assert.ok(served(`${base}/${r}-${c}.webp`), `${base}/${r}-${c}.webp`);
+        }
+      }
+    }
+  }
 });
 
 test("every map says it is a draft TP scheme, by number", () => {
@@ -86,18 +124,19 @@ test("village index lists every scheme a village falls in", () => {
   const byName = new Map(villageIndex().map((v) => [v.village, v.schemes]));
   assert.deepEqual(byName.get("Kadipur"), [1, 2]);
   assert.deepEqual(byName.get("Sodhi"), [3, 5]);
-  assert.deepEqual(byName.get("Dholera"), [2, 3]);
-  assert.deepEqual(byName.get("Hebatpur"), [5]);
-  // The master description says "18 villages"; keep it true.
-  assert.equal(byName.size, 18);
-  assert.match(DHOLERA_DESCRIPTION, /18 villages/);
+  assert.deepEqual(byName.get("Dholera"), [2, 3, 4]);
+  assert.deepEqual(byName.get("Hebatpur"), [4, 5, 6]);
+  assert.deepEqual(byName.get("Bhangadh"), [4, 6]);
+  // The master description says "22 villages"; keep it true.
+  assert.equal(byName.size, 22);
+  assert.match(DHOLERA_DESCRIPTION, /22 villages/);
   const names = [...byName.keys()];
   assert.deepEqual(names, [...names].sort());
 });
 
-test("all six Dholera TP schemes are listed; only hosted ones have a page", () => {
+test("all six Dholera TP schemes are listed, each with its page", () => {
   assert.equal(DHOLERA_ALL_SCHEMES.length, 6);
-  assert.deepEqual(DHOLERA_ALL_SCHEMES.filter((s) => s.slug === null).map((s) => s.number), [4, 6]);
+  assert.deepEqual(DHOLERA_ALL_SCHEMES.filter((s) => s.slug === null).map((s) => s.number), []);
   for (const s of DHOLERA_ALL_SCHEMES) {
     assert.match(s.sourceUrl, new RegExp(`^https://dholera\\.gujarat\\.gov\\.in/dtps${s.number}/\\d+$`));
   }

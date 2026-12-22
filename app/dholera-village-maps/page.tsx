@@ -222,7 +222,7 @@ export default function DholeraVillageMapsPage() {
                         </span>
                       ))
                     ) : (
-                      <span className="text-[#161513]/60">Not in TP Schemes 1, 2, 3 or 5</span>
+                      <span className="text-[#161513]/60">Not on the TP maps here</span>
                     )}
                   </td>
                 </tr>

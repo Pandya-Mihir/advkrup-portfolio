@@ -36,6 +36,9 @@ export type ZoomMap = {
   maxZoom?: number;
 };
 
+/** A scheme's separate original plot (OP) or final plot (FP) plan. */
+export type TpPlan = { kind: "op" | "fp"; label: string; map: ZoomMap; pdf: string };
+
 export type TpScheme = {
   id: string;
   /** URL segment of the scheme's own page; same as `id`. */
@@ -75,6 +78,8 @@ export type TpScheme = {
   midTiles?: { grid: TileGrid; base: string };
   /** Overrides the width-derived zoom limit where the plan's print is small. */
   maxZoom?: number;
+  /** The scheme's separate original plot and final plot plans, where we have them. */
+  plans?: TpPlan[];
   pdf: string;
   /** 1200 × 630 link-preview image for the scheme's page. */
   share: string;
@@ -95,6 +100,40 @@ const files = (n: number) => ({
   pdf: `${MAPS}/dholera-draft-tp-scheme-${n}-op-fp-map.pdf`,
   share: `${MAPS}/dholera-tp-scheme-${n}-share.jpg`,
 });
+
+/** The 2012-publication sheets (TPS 3–6 plans from the gazette set), rendered 12000 px wide. */
+const wide = (fullHeight: number) => ({
+  grid: { fullWidth: 12000, fullHeight, tileSize: 2000, cols: 6, rows: 5 },
+  mid: { fullWidth: 6000, fullHeight: Math.floor(fullHeight / 2), tileSize: 2000, cols: 3, rows: 3 },
+  preview: { width: 1600, height: Math.round((1600 * fullHeight) / 12000) },
+});
+const WIDE_A = wide(8402); // TPS-3 and TPS-4 sheets
+const WIDE_B = wide(8674); // TPS-5 and TPS-6 sheets
+
+function tpPlan(n: number, kind: "op" | "fp", size: ReturnType<typeof wide> | null, villages: string): TpPlan {
+  const base = `${MAPS}/dholera-tp-scheme-${n}-${kind}-map`;
+  const what = kind === "op" ? "original plot plan (OP)" : "final plot plan (FP)";
+  return {
+    kind,
+    label: kind === "op" ? "Original plots (OP)" : "Final plots (FP)",
+    pdf: `${MAPS}/dholera-draft-tp-scheme-${n}-${kind}-map.pdf`,
+    map: {
+      name: `Dholera Draft TP Scheme ${n} ${what}`,
+      alt: `Dholera Draft TP Scheme ${n} ${what} (DSIRDA) covering ${villages}`,
+      ...(size
+        ? {
+            preview: { src: `${base}.webp`, ...size.preview },
+            grid: size.grid,
+            midTiles: { grid: size.mid, base: `${base}-tiles-6000` },
+          }
+        : {
+            preview: { src: `${base}.webp`, width: 1600, height: 1131 },
+            grid: { fullWidth: 8000, fullHeight: 5653, tileSize: 2000, cols: 4, rows: 3 },
+          }),
+      tileBase: `${base}-tiles`,
+    },
+  };
+}
 
 const FIND_YOUR_FP =
   "On the plan each holding carries three numbers: the survey number in black, the original plot (OP) number in green, and the final plot (FP) number in red. Zoom in to your village, find your survey number and read the OP and FP beside it. A survey number marked \"paiki\" or \"/P\" has been split, so it can appear in more than one place. Confirm the FP and its area against the scheme documents with DSIRDA before relying on it.";
@@ -160,6 +199,7 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
     tileBase: files(1).tileBase,
     pdf: files(1).pdf,
     share: files(1).share,
+    plans: [tpPlan(1, "fp", null, "Ambli, Kadipur, Bhadiyad and Gogla")],
     alt: "Dholera Draft TP Scheme 1 map (DSIRDA) — original plot and final plot plan covering Ambli, Kadipur, Bhadiyad and Gogla",
     caption: "Draft TP Scheme 1, Plan 3 (OP-FP). Source: DSIRDA, Gandhinagar. Not for measurement.",
   },
@@ -257,16 +297,18 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
       "Draft sanctioned by the Apex Authority (GIDB) on 24-10-2013, notification no. SIRAA/06/2013/439, subject to the modifications in its Schedule. The plan shown is the OP/FP plan as submitted under s.48(1).",
     sanctioned: "24 October 2013",
     subSchemes: ["3A", "3B", "3C-1", "3C-2"],
+    // Areas from the area table of the 2012 draft plans (hectares ÷ 100).
     villages: [
-      { name: "Sodhi" },
-      { name: "Sangasar" },
-      { name: "Otariya" },
-      { name: "Cher" },
-      { name: "Panchi" },
-      { name: "Sandhida" },
-      { name: "Mundi" },
-      { name: "Dholera" },
+      { name: "Sodhi", areaSqKm: 19.1 },
+      { name: "Sangasar", areaSqKm: 22.81 },
+      { name: "Otariya", areaSqKm: 7.65 },
+      { name: "Cher", areaSqKm: 0.57 },
+      { name: "Panchi", areaSqKm: 1.38 },
+      { name: "Sandhida", areaSqKm: 13.15 },
+      { name: "Mundi", areaSqKm: 1.14 },
+      { name: "Dholera", areaSqKm: 0.8 },
     ],
+    totalAreaSqKm: 66.6,
     plan: "Plan 3 — Original Plot & Final Plot plan (OP & FP)",
     legendNotes: [
       "Divided into sub-schemes 3A, 3B, 3C-1 and 3C-2, each labelled on the plan.",
@@ -294,9 +336,74 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
     tileBase: files(3).tileBase,
     pdf: files(3).pdf,
     share: files(3).share,
+    plans: (["op", "fp"] as const).map((k) => tpPlan(3, k, WIDE_A, "Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi and Dholera")),
     alt: "Dholera Draft TP Scheme 3 map (DSIRDA) — original plot and final plot plan covering Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi and Dholera",
     caption:
       "Draft TP Scheme 3, Plan 3 (OP & FP), sub-schemes 3A, 3B, 3C-1 and 3C-2. Source: DSIRDA, Gandhinagar. Not to scale.",
+  },
+  {
+    id: "tps-4",
+    slug: "tps-4",
+    number: 4,
+    sourceUrl: "https://dholera.gujarat.gov.in/dtps4/19",
+    name: "Dholera Draft TP Scheme 4",
+    title: "Dholera TP Scheme 4 Map — Mundi, Panchi, Bhangadh (OP/FP)",
+    h1: "Dholera TP Scheme 4 Map — Mundi, Panchi, Bhangadh and five more villages",
+    description:
+      "DSIRDA's Draft TP Scheme 4 plan: Mundi, Panchi, Bhangadh, Mahadevpura, Dholera, Sandhida, Zankhi and Hebatpur, zoomable to the plot.",
+    keywords: [
+      "dholera tp 4 map",
+      "dholera tp scheme 4",
+      "mundi dholera map",
+      "panchi tp map",
+      "bhangadh dholera map",
+      "mahadevpura tp map",
+    ],
+    status: "Draft (sanctioned)",
+    statusDetail:
+      "Draft sanctioned by the Apex Authority (GIDB) on 24-10-2013, notification no. SIRAA/07/2013/440, subject to the modifications in its Schedule. The plan shown is the draft OP-FP plan as published under s.42(1) in 2012.",
+    sanctioned: "24 October 2013",
+    subSchemes: [],
+    // Areas from the plan's own area table (hectares ÷ 100).
+    villages: [
+      { name: "Dholera", areaSqKm: 4.51 },
+      { name: "Mundi", areaSqKm: 15.29 },
+      { name: "Panchi", areaSqKm: 14.94 },
+      { name: "Sandhida", areaSqKm: 4.17 },
+      { name: "Hebatpur", areaSqKm: 0.87 },
+      { name: "Zankhi", areaSqKm: 1.77 },
+      { name: "Bhangadh", areaSqKm: 10.12 },
+      { name: "Mahadevpura", areaSqKm: 8.33 },
+    ],
+    totalAreaSqKm: 60.0,
+    plan: "Plan 3 — Original Plot & Final Plot plan (OP-FP)",
+    legendNotes: [
+      "Covers parts of eight villages; the plan's table gives each village's area.",
+      "The Coastal Regulation Zone boundary is drawn on the plan.",
+      "Plots marked D-N are public purpose plots.",
+      "Marked \"not to scale\" and not to be used for measurements.",
+    ],
+    faqs: [
+      {
+        q: "Which villages does Dholera TP Scheme 4 cover?",
+        a: "Parts of 8 villages — Dholera, Mundi, Panchi, Sandhida, Hebatpur, Zankhi, Bhangadh and Mahadevpura — 60.00 sq km in all, according to the area table on the plan.",
+      },
+      {
+        q: "Is Dholera TP Scheme 4 sanctioned?",
+        a: "DSIRDA declared its intention to make the scheme on 5 January 2012 and published the draft proposals for objections on 15 September 2012. The Apex Authority (GIDB) sanctioned the draft on 24 October 2013 (notification SIRAA/07/2013/440), subject to the modifications listed in the notification. Check the current stage of the scheme with DSIRDA before relying on an FP.",
+      },
+      { q: "How do I find my final plot on the TP Scheme 4 map?", a: FIND_YOUR_FP },
+    ],
+    preview: { src: files(4).preview, ...WIDE_A.preview },
+    grid: WIDE_A.grid,
+    midTiles: { grid: WIDE_A.mid, base: `${files(4).tileBase}-6000` },
+    tileBase: files(4).tileBase,
+    pdf: files(4).pdf,
+    share: files(4).share,
+    plans: [tpPlan(4, "fp", WIDE_A, "Dholera, Mundi, Panchi, Sandhida, Hebatpur, Zankhi, Bhangadh and Mahadevpura")],
+    alt: "Dholera Draft TP Scheme 4 map (DSIRDA) — original plot and final plot plan covering Dholera, Mundi, Panchi, Sandhida, Hebatpur, Zankhi, Bhangadh and Mahadevpura",
+    caption:
+      "Draft TP Scheme 4, Plan 3 (OP & FP), as published in 2012. Source: DSIRDA, Gandhinagar. Not to scale.",
   },
   {
     id: "tps-5",
@@ -356,9 +463,71 @@ export const DHOLERA_SCHEMES: TpScheme[] = [
     tileBase: files(5).tileBase,
     pdf: files(5).pdf,
     share: files(5).share,
+    plans: (["op", "fp"] as const).map((k) => tpPlan(5, k, WIDE_B, "Hebatpur, Bavaliyari, Sangasar, Sodhi and Panchi")),
     alt: "Dholera Draft TP Scheme 5 map (DSIRDA) — original plot and final plot plan covering Panchi, Bavaliyari, Sodhi, Sangasar and Hebatpur",
     caption:
       "Draft TP Scheme 5, Plan 3 (OP & FP), sub-schemes 5A, 5B, 5C-1 and 5C-2. Source: DSIRDA, Gandhinagar. Not to scale.",
+  },
+  {
+    id: "tps-6",
+    slug: "tps-6",
+    number: 6,
+    sourceUrl: "https://dholera.gujarat.gov.in/dtps6/21",
+    name: "Dholera Draft TP Scheme 6",
+    title: "Dholera TP Scheme 6 Map — Zankhi, Bavaliyari, Mingalpur",
+    h1: "Dholera TP Scheme 6 Map — Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur",
+    description:
+      "DSIRDA's Draft TP Scheme 6 plan: Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur, zoomable to the original and final plot.",
+    keywords: [
+      "dholera tp 6 map",
+      "dholera tp scheme 6",
+      "zankhi dholera map",
+      "bavaliyari tp map",
+      "mingalpur dholera map",
+      "bhangadh tp 6 map",
+    ],
+    status: "Draft (sanctioned)",
+    statusDetail:
+      "Draft sanctioned by the Apex Authority (GIDB) on 24-10-2013, notification no. SIRAA/09/2013/442, subject to the modifications in its Schedule. The plan shown is the draft OP-FP plan as published under s.42(1) in 2012.",
+    sanctioned: "24 October 2013",
+    subSchemes: [],
+    // Areas from the plan's own area table (hectares ÷ 100).
+    villages: [
+      { name: "Zankhi", areaSqKm: 18.63 },
+      { name: "Bavaliyari", areaSqKm: 17.46 },
+      { name: "Bhangadh", areaSqKm: 12.59 },
+      { name: "Mingalpur", areaSqKm: 5.89 },
+      { name: "Hebatpur", areaSqKm: 12.77 },
+    ],
+    totalAreaSqKm: 67.33,
+    plan: "Plan 3 — Original Plot & Final Plot plan (OP-FP)",
+    legendNotes: [
+      "Covers parts of five villages across Dhandhuka and Barwala talukas; the taluka boundary is drawn.",
+      "The existing State Highway is shown.",
+      "Plots marked D-N are public purpose plots.",
+      "Marked \"not to scale\" and not to be used for measurements.",
+    ],
+    faqs: [
+      {
+        q: "Which villages does Dholera TP Scheme 6 cover?",
+        a: "Parts of 5 villages — Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur — 67.33 sq km in all, according to the area table on the plan.",
+      },
+      {
+        q: "Is Dholera TP Scheme 6 sanctioned?",
+        a: "DSIRDA declared its intention to make the scheme on 5 January 2012 and published the draft proposals for objections on 15 September 2012. The Apex Authority (GIDB) sanctioned the draft on 24 October 2013 (notification SIRAA/09/2013/442), subject to the modifications listed in the notification. Check the current stage of the scheme with DSIRDA before relying on an FP.",
+      },
+      { q: "How do I find my final plot on the TP Scheme 6 map?", a: FIND_YOUR_FP },
+    ],
+    preview: { src: files(6).preview, ...WIDE_B.preview },
+    grid: WIDE_B.grid,
+    midTiles: { grid: WIDE_B.mid, base: `${files(6).tileBase}-6000` },
+    tileBase: files(6).tileBase,
+    pdf: files(6).pdf,
+    share: files(6).share,
+    plans: [...(["op", "fp"] as const).map((k) => tpPlan(6, k, WIDE_B, "Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur"))],
+    alt: "Dholera Draft TP Scheme 6 map (DSIRDA) — original plot and final plot plan covering Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur",
+    caption:
+      "Draft TP Scheme 6, Plan 3 (OP & FP), as published in 2012. Source: DSIRDA, Gandhinagar. Not to scale.",
   },
 ];
 
@@ -406,16 +575,18 @@ export function villageIndex(): { village: string; schemes: number[] }[] {
 }
 
 export const DHOLERA_SHARE = `${MAPS}/dholera-tp-scheme-maps-share.jpg`;
-export const DHOLERA_TITLE = "Dholera TP Scheme Maps — TPS 1, 2, 3 & 5 (OP/FP)";
+export const DHOLERA_TITLE = "Dholera TP Scheme Maps — TPS 1 to 6 (OP/FP)";
 export const DHOLERA_DESCRIPTION =
-  "Zoomable DSIRDA maps of Dholera Draft TP Schemes 1, 2, 3 and 5: original and final plot numbers for 18 villages, and what to check before you buy.";
+  "Zoomable DSIRDA maps of Dholera Draft TP Schemes 1 to 6: original and final plot numbers for 22 villages, and what to check before you buy.";
 export const DHOLERA_KEYWORDS = [
   "dholera map",
   "dholera tp scheme map",
   "dholera tp 1 map",
   "dholera tp 2 map",
   "dholera tp 3 map",
+  "dholera tp 4 map",
   "dholera tp 5 map",
+  "dholera tp 6 map",
   "dholera land map",
   "dholera sir map",
 ];
@@ -425,7 +596,7 @@ export const DHOLERA_UPDATED = "2026-12-22";
 export const DHOLERA_FAQS: SiteFaq[] = [
   {
     q: "Which villages do the Dholera TP scheme maps cover?",
-    a: "Draft TP Scheme 1 covers parts of Ambli, Kadipur, Bhadiyad and Gogla (51.41 sq km). Draft TP Scheme 2 covers parts of ten villages including Dholera itself, Gorasu, Khun and Rahatalav (102.34 sq km). Draft TP Scheme 3 covers parts of Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi and Dholera. Draft TP Scheme 5 covers parts of Hebatpur, Bavaliyari, Sangasar, Sodhi and Panchi (74.75 sq km). The village index on this page lists each village with its schemes.",
+    a: "Draft TP Scheme 1 covers parts of Ambli, Kadipur, Bhadiyad and Gogla (51.41 sq km). Draft TP Scheme 2 covers parts of ten villages including Dholera itself, Gorasu, Khun and Rahatalav (102.34 sq km). Draft TP Scheme 3 covers parts of Sodhi, Sangasar, Otariya, Cher, Panchi, Sandhida, Mundi and Dholera (66.60 sq km). Draft TP Scheme 4 covers parts of Mundi, Panchi, Bhangadh, Mahadevpura, Dholera, Sandhida, Zankhi and Hebatpur (60.00 sq km). Draft TP Scheme 5 covers parts of Hebatpur, Bavaliyari, Sangasar, Sodhi and Panchi (74.75 sq km). Draft TP Scheme 6 covers parts of Zankhi, Bavaliyari, Bhangadh, Mingalpur and Hebatpur (67.33 sq km). The village index on this page lists each village with its schemes.",
   },
   {
     q: "How do I find the final plot (FP) number for my survey number?",
@@ -433,7 +604,7 @@ export const DHOLERA_FAQS: SiteFaq[] = [
   },
   {
     q: "Are the Dholera TP schemes on this page final?",
-    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3 and 5 on 24 October 2013 (notifications SIRAA/06/2013/439 and SIRAA/08/2013/441, both subject to the modifications listed in them). Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your scheme or sub-scheme on the DSIRDA site before relying on an FP.",
+    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3, 4, 5 and 6 on 24 October 2013 (notifications SIRAA/06/2013/439, /440, /441 and /442 of 2013, each subject to the modifications listed in it). Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your scheme or sub-scheme on the DSIRDA site before relying on an FP.",
   },
   {
     q: "How much land is deducted in the Dholera TP schemes?",

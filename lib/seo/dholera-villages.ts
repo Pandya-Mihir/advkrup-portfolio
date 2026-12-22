@@ -152,8 +152,10 @@ function list(items: string[]): string {
 const schemeNames = (v: DholeraVillage) => villageSchemes(v).map(({ scheme }) => `TP Scheme ${scheme.number}`);
 
 export function villageDescription(v: DholeraVillage): string {
-  const schemes = schemeNames(v);
-  const tp = schemes.length ? `, and links to its Dholera ${list(schemes)} map${schemes.length > 1 ? "s" : ""}` : "";
+  const nums = villageSchemes(v).map(({ scheme }) => String(scheme.number));
+  const tp = nums.length
+    ? `, and links to its Dholera TP Scheme${nums.length > 1 ? "s" : ""} ${list(nums)} map${nums.length > 1 ? "s" : ""}`
+    : "";
   return `Zoomable Government of Gujarat village map of ${v.name} with survey numbers${tp}. Not to scale.`;
 }
 
@@ -175,7 +177,7 @@ export function villageFaqs(v: DholeraVillage): SiteFaq[] {
       where,
       {
         q: `Is ${v.name} in a Dholera TP scheme?`,
-        a: `${v.name} is not covered by TP Schemes 1, 2, 3 or 5, the four Dholera town planning scheme plans on this site. Whether a survey number in ${v.name} falls under a town planning scheme or the Dholera SIR Development Plan has to be checked with DSIRDA and the revenue record.`,
+        a: `${v.name} is not covered by the Dholera town planning scheme plans on this site. Whether a survey number in ${v.name} falls under a town planning scheme or the Dholera SIR Development Plan has to be checked with DSIRDA and the revenue record.`,
         link: { href: "/contact", label: `Ask about land in ${v.name}` },
       },
       {

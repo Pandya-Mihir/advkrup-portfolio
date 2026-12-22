@@ -246,8 +246,8 @@ export default async function VillagePage({ params }: { params: Promise<{ villag
           </ul>
         ) : (
           <p className="t-body measure">
-            {v.name} is not covered by TP Schemes 1, 2, 3 or 5, the four Dholera
-            town planning scheme plans on this site. Whether a survey number here
+            {v.name} is not covered by the Dholera town planning scheme plans on
+            this site. Whether a survey number here
             falls under a town planning scheme or the Dholera SIR Development
             Plan has to be checked with DSIRDA and the revenue record.
           </p>

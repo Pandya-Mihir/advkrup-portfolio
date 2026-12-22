@@ -12,6 +12,7 @@ import {
   showWheelHint,
   type TileGrid,
 } from "../lib/tp-map/tiles.ts";
+import { DHOLERA_SCHEMES, tileLevels } from "../lib/seo/dholera.ts";
 
 const grid: TileGrid = { fullWidth: 8000, fullHeight: 5651, tileSize: 2000, cols: 4, rows: 3 };
 const desktop = { viewportWidth: 1000, viewportHeight: 707, displayWidth: 1000 };
@@ -182,4 +183,27 @@ test("showWheelHint: only for a plain vertical wheel after the pointer moved ont
   assert.equal(showWheelHint({ ...wheel, metaKey: true }, true), false);
   // A horizontal swipe is not an attempt to zoom.
   assert.equal(showWheelHint({ ...wheel, deltaX: 40, deltaY: 3 }, true), false);
+});
+
+test("never more than 12 tiles mounted on any real scheme or plan, at any zoom", () => {
+  const maps = DHOLERA_SCHEMES.flatMap((s) => [s, ...(s.plans ?? []).map((p) => p.map)]);
+  for (const map of maps) {
+    const levels = tileLevels(map).map((l) => l.grid);
+    const finest = levels[levels.length - 1];
+    const top = map.maxZoom ?? maxZoomFor(finest);
+    for (const { w, h, dpr } of [{ w: 360, h: 254, dpr: 3 }, { w: 1024, h: 723, dpr: 2 }, { w: 1344, h: 949, dpr: 2 }]) {
+      for (let k = 1; k <= top; k += 0.05) {
+        const index = pickLevel(levels, k, w, dpr, map.preview.width);
+        if (index === null) continue;
+        const scaledW = w * k;
+        const scaledH = (w * finest.fullHeight / finest.fullWidth) * k;
+        for (const f of [0, 0.5, 1]) {
+          const view = { viewportWidth: w, viewportHeight: h, displayWidth: w, k,
+            x: -f * Math.max(0, scaledW - w), y: -f * Math.max(0, scaledH - h) };
+          const n = visibleTiles(view, levels[index]).length;
+          assert.ok(n <= 12, `${map.name} ${w}@${dpr} k=${k.toFixed(2)} level ${index}: ${n}`);
+        }
+      }
+    }
+  }
 });

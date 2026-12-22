@@ -281,7 +281,7 @@ export default function AreasPage() {
                 Dholera TP scheme maps
               </h2>
               <span className="t-body measure block text-[#161513]/70">
-                DSIRDA&rsquo;s draft TP Scheme 1, 2, 3 and 5 plans, zoomable to
+                DSIRDA&rsquo;s draft TP Scheme 1 to 6 plans, zoomable to
                 the plot number, with what to check before buying land in
                 Dholera.
               </span>
