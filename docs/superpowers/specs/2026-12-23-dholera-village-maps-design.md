@@ -50,7 +50,7 @@ original and final plot on the TP scheme map.
 | gorasu | Gorasu | — | ગોરાસુ | 2 |
 | hebatpur | Hebatpur | — | હેબતપુર | 5 |
 | kadipur | Kadipur | — | કાદીપુર | 1, 2 |
-| khun | Khun | — | ખૂણ | 2 |
+| khun | Khun | — | ખુણ | 2 |
 | mahadevpura | Mahadevpura | — | મહાદેવપુરા | — |
 | mingalpur | Mingalpur | Mangalpur | મંગલપુર | — |
 | mundi | Mundi | — | મુંડી | 2, 3 |
@@ -58,7 +58,7 @@ original and final plot on the TP scheme map.
 
 Slugs use the site's existing spelling, which the TP data already uses.
 The Gujarati readings come from small header text. They are spot-checked
-against the images before publishing.
+against the images before publishing (checked 2026-12-23 on a header contact sheet).
 
 ## Pages
 
