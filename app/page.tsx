@@ -19,6 +19,7 @@ import { FaqSection } from "@/components/seo/faq-section";
 import { breadcrumbSchema, faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { HOME_CLIENTS, HOME_FAQS, HOME_FORUMS, HOME_STEPS } from "@/lib/seo/home";
 import { AREA_PAGES, SERVICE_PAGES } from "@/lib/seo/locations";
+import { DHOLERA_PATH, DHOLERA_SCHEMES, schemePath } from "@/lib/seo/dholera";
 
 /** "Advocate in Makarba, Ahmedabad — Land & Property Law" → "Advocate in Makarba, Ahmedabad" */
 const guideLabel = (h1: string) => h1.split(" — ")[0].split(" for ")[0];
@@ -251,6 +252,68 @@ export default function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* ── Dholera TP scheme maps ───────────────────────────────────
+          A crawlable path from the homepage to the master map page and every
+          scheme page, so the map pages inherit the homepage's links rather
+          than sitting two hops deep. Thumbnails are the pages' own previews,
+          lazy-loaded below the fold. Data lives in lib/seo/dholera.ts. */}
+      <section
+        data-rail
+        aria-labelledby="dholera-title"
+        className="border-t border-[#cdc6b9]/60 bg-[#f6f4f0] px-6 py-20 md:px-12 md:py-28"
+      >
+        <div className="mb-12 grid grid-cols-1 gap-8 md:mb-16 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-5">
+            <p className="t-eyebrow mb-4">Dholera SIR</p>
+            <h2 id="dholera-title" className="t-section">
+              Dholera TP scheme maps, down to the plot.
+            </h2>
+          </div>
+          <div className="md:col-span-7">
+            <p className="t-body measure text-[#161513]/75">
+              DSIRDA&rsquo;s original plot and final plot plans for Draft TP
+              Schemes {DHOLERA_SCHEMES.map((s) => s.number).join(", ").replace(/, (\d+)$/, " and $1")},
+              zoomable to the survey, original plot and final plot number —
+              with what to check before buying a plot in Dholera.
+            </p>
+            <Link
+              href={DHOLERA_PATH}
+              className="t-action mt-6 inline-block text-[var(--color-accent-ink,#a8321f)] transition-colors duration-200 hover:text-[#161513]"
+            >
+              All Dholera maps &amp; village index →
+            </Link>
+          </div>
+        </div>
+        <ul className="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {DHOLERA_SCHEMES.map((s) => (
+            <li key={s.slug}>
+              <Link href={schemePath(s)} className="group block">
+                <span className="mb-5 block overflow-hidden border border-[#cdc6b9]/70 bg-white">
+                  <Image
+                    src={s.preview.src}
+                    alt={s.alt}
+                    width={s.preview.width}
+                    height={s.preview.height}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    loading="lazy"
+                    className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span className="t-meta mb-2 block text-[#161513]/60">
+                  {s.status} · {s.sanctioned}
+                </span>
+                <span className="t-card mb-2 block transition-colors duration-200 group-hover:text-[#fe5545]">
+                  Dholera TP Scheme {s.number} map
+                </span>
+                <span className="t-body-sm block text-[#161513]/70">
+                  {s.villages.map((v) => v.name).join(", ")}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── Who the practice acts for ─────────────────────────────── */}
