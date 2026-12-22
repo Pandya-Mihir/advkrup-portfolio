@@ -2,40 +2,56 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
+  DHOLERA_ALL_SCHEMES,
   DHOLERA_DESCRIPTION,
   DHOLERA_FAQS,
   DHOLERA_SCHEMES,
   DHOLERA_TITLE,
+  getScheme,
+  schemePath,
   tileUrl,
+  villageIndex,
 } from "../lib/seo/dholera.ts";
 
 const served = (path: string) => existsSync(`public${path}`);
 
-test("every scheme's preview, PDF and tiles are in public/", () => {
+test("every scheme's preview, share image, PDF and tiles are in public/", () => {
   for (const s of DHOLERA_SCHEMES) {
-    assert.ok(served(s.preview.src), s.preview.src);
-    assert.ok(served(s.pdf), s.pdf);
+    for (const path of [s.preview.src, s.pdf, s.share]) assert.ok(served(path), path);
     for (let r = 0; r < s.grid.rows; r++) {
       for (let c = 0; c < s.grid.cols; c++) assert.ok(served(tileUrl(s, r, c)), tileUrl(s, r, c));
     }
   }
 });
 
+test("four hosted schemes, one page each", () => {
+  assert.deepEqual(DHOLERA_SCHEMES.map((s) => s.slug), ["tps-1", "tps-2", "tps-3", "tps-5"]);
+  assert.equal(schemePath(DHOLERA_SCHEMES[1]), "/dholera-tp-scheme-map/tps-2");
+  assert.equal(getScheme("tps-5")?.number, 5);
+  assert.equal(getScheme("tps-4"), undefined);
+});
+
 test("every map says it is a draft TP scheme, by number", () => {
   for (const s of DHOLERA_SCHEMES) {
     assert.ok(s.alt.includes("Draft"), s.alt);
     assert.ok(s.alt.includes(`TP Scheme ${s.number}`), s.alt);
+    assert.ok(s.h1.includes(`TP Scheme ${s.number}`), s.h1);
     assert.ok(s.status.length > 0);
     assert.ok(s.sourceUrl.startsWith("https://dholera.gujarat.gov.in/"));
   }
 });
 
-test("title and description fit search result limits", () => {
+test("each page's title and description fit search result limits; 3–4 FAQs", () => {
   assert.ok(DHOLERA_TITLE.length <= 60, `${DHOLERA_TITLE.length}`);
   assert.ok(DHOLERA_DESCRIPTION.length <= 160, `${DHOLERA_DESCRIPTION.length}`);
+  for (const s of DHOLERA_SCHEMES) {
+    assert.ok(s.title.length <= 60, `${s.slug} title ${s.title.length}`);
+    assert.ok(s.description.length <= 160, `${s.slug} description ${s.description.length}`);
+    assert.ok(s.faqs.length >= 3 && s.faqs.length <= 4, `${s.slug} faqs ${s.faqs.length}`);
+  }
 });
 
-test("five to seven FAQs", () => {
+test("master page has five to seven FAQs", () => {
   assert.ok(DHOLERA_FAQS.length >= 5 && DHOLERA_FAQS.length <= 7);
 });
 
@@ -44,4 +60,33 @@ test("the status FAQ claims no current stage the sources do not establish", () =
   assert.ok(faq, "status FAQ present");
   assert.doesNotMatch(faq.a, /not yet final/i);
   assert.match(faq.a, /check the current stage/i);
+});
+
+test("nothing is stated about TPS-1 and TPS-2 that their plans do not say", () => {
+  for (const s of DHOLERA_SCHEMES.filter((x) => x.number <= 2)) {
+    const text = [s.statusDetail, s.description, ...s.legendNotes, ...s.faqs.map((f) => f.a)].join(" ");
+    assert.doesNotMatch(text, /deduction|SIRAA/i, s.slug);
+    assert.deepEqual(s.subSchemes, []);
+  }
+});
+
+test("village index lists every scheme a village falls in", () => {
+  const byName = new Map(villageIndex().map((v) => [v.village, v.schemes]));
+  assert.deepEqual(byName.get("Kadipur"), [1, 2]);
+  assert.deepEqual(byName.get("Sodhi"), [3, 5]);
+  assert.deepEqual(byName.get("Dholera"), [2, 3]);
+  assert.deepEqual(byName.get("Hebatpur"), [5]);
+  // The master description says "18 villages"; keep it true.
+  assert.equal(byName.size, 18);
+  assert.match(DHOLERA_DESCRIPTION, /18 villages/);
+  const names = [...byName.keys()];
+  assert.deepEqual(names, [...names].sort());
+});
+
+test("all six Dholera TP schemes are listed; only hosted ones have a page", () => {
+  assert.equal(DHOLERA_ALL_SCHEMES.length, 6);
+  assert.deepEqual(DHOLERA_ALL_SCHEMES.filter((s) => s.slug === null).map((s) => s.number), [4, 6]);
+  for (const s of DHOLERA_ALL_SCHEMES) {
+    assert.match(s.sourceUrl, new RegExp(`^https://dholera\\.gujarat\\.gov\\.in/dtps${s.number}/\\d+$`));
+  }
 });
