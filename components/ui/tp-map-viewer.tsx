@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { select, zoom, zoomIdentity, zoomTransform, type ZoomBehavior } from "d3";
 import {
-  MAX_ZOOM,
   clampTransform,
+  maxZoomFor,
   shouldLoadDetail,
   visibleTiles,
   wheelFilter,
@@ -54,7 +54,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
     });
 
     const behavior = zoom<HTMLDivElement, unknown>()
-      .scaleExtent([1, MAX_ZOOM])
+      .scaleExtent([1, maxZoomFor(grid)])
       .filter((event) => wheelFilter(event, zoomTransform(frame).k))
       .constrain((t) => {
         const c = clampTransform(view(t), grid);

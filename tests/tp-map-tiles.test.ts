@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   MAX_ZOOM,
   clampTransform,
+  maxZoomFor,
   shouldLoadDetail,
   visibleTiles,
   wheelFilter,
@@ -87,4 +88,24 @@ test("wheelFilter: primary-button drag and double-click are always the map's", (
   assert.equal(wheelFilter({ type: "mousedown", ctrlKey: false, metaKey: false, button: 0 }, 1), true);
   assert.equal(wheelFilter({ type: "mousedown", ctrlKey: false, metaKey: false, button: 2 }, 1), false);
   assert.equal(wheelFilter({ type: "dblclick", ctrlKey: false, metaKey: false, button: 0 }, 1), true);
+});
+
+const dense: TileGrid = { fullWidth: 18000, fullHeight: 12726, tileSize: 2000, cols: 9, rows: 7 };
+
+test("maxZoomFor: deeper zoom for a denser render", () => {
+  assert.equal(maxZoomFor(grid), 12);
+  assert.equal(maxZoomFor(dense), 27);
+});
+
+test("visibleTiles: a phone at the dense map's max zoom never mounts more than four tiles", () => {
+  const k = maxZoomFor(dense);
+  const phone = { viewportWidth: 360, viewportHeight: 254, displayWidth: 360, k };
+  const scaledW = 360 * k;
+  const scaledH = (360 * dense.fullHeight / dense.fullWidth) * k;
+  for (let fx = 0; fx <= 1; fx += 0.1) {
+    for (let fy = 0; fy <= 1; fy += 0.1) {
+      const view = { ...phone, x: -fx * (scaledW - 360), y: -fy * (scaledH - 254) };
+      assert.ok(visibleTiles(view, dense).length <= 4, `at ${fx},${fy}`);
+    }
+  }
 });

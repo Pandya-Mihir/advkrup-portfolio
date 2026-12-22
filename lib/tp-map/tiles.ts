@@ -27,6 +27,14 @@ export type View = {
 /** Deep enough to read plot numbers on the 8000 px render from a phone. */
 export const MAX_ZOOM = 12;
 
+/**
+ * A denser render needs a deeper zoom to reach the same detail on screen:
+ * the limit scales with the render's width (8000 px → 12, 18000 px → 27).
+ */
+export function maxZoomFor(grid: TileGrid): number {
+  return Math.max(MAX_ZOOM, Math.round((MAX_ZOOM * grid.fullWidth) / 8000));
+}
+
 function displayHeight(view: View, grid: TileGrid): number {
   return (view.displayWidth * grid.fullHeight) / grid.fullWidth;
 }
