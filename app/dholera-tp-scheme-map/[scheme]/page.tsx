@@ -203,7 +203,7 @@ export default async function SchemePage({ params }: { params: Promise<{ scheme:
 
         <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-        <TpMapViewer scheme={s} priority />
+        <TpMapViewer map={s} priority />
 
         <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-baseline md:gap-10">
           <p className="t-body-sm text-[#161513]/75">{s.caption}</p>

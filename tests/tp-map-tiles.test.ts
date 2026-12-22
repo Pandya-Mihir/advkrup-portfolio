@@ -166,3 +166,8 @@ test("never more than 12 tiles mounted, at any zoom, on any screen", () => {
     }
   }
 });
+
+test("pickLevel: a map with no tile set always shows its preview", () => {
+  assert.equal(pickLevel([], 6, 360, 3, 1587), null);
+  assert.equal(pickLevel([], 1, 1440, 2, 1587), null);
+});

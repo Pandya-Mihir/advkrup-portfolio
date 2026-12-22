@@ -21,6 +21,21 @@ import type { TileGrid } from "../tp-map/tiles";
  * `node --test` can load it directly.
  */
 
+/**
+ * What the zoom viewer needs to show a map: a preview, the full render's
+ * size, and optionally detail tiles. A map with no `tileBase` (a village
+ * map, small enough to ship whole) shows its preview at every zoom.
+ */
+export type ZoomMap = {
+  name: string;
+  alt: string;
+  preview: { src: string; width: number; height: number };
+  grid: TileGrid;
+  tileBase?: string;
+  midTiles?: { grid: TileGrid; base: string };
+  maxZoom?: number;
+};
+
 export type TpScheme = {
   id: string;
   /** URL segment of the scheme's own page; same as `id`. */
@@ -351,9 +366,10 @@ export function tileUrl(scheme: TpScheme, row: number, col: number): string {
   return `${scheme.tileBase}/${row}-${col}.webp`;
 }
 
-/** Tile levels from coarsest to finest. */
-export function tileLevels(scheme: TpScheme): { grid: TileGrid; base: string }[] {
-  return [...(scheme.midTiles ? [scheme.midTiles] : []), { grid: scheme.grid, base: scheme.tileBase }];
+/** Tile levels from coarsest to finest; none for a map without tiles. */
+export function tileLevels(map: ZoomMap): { grid: TileGrid; base: string }[] {
+  if (!map.tileBase) return [];
+  return [...(map.midTiles ? [map.midTiles] : []), { grid: map.grid, base: map.tileBase }];
 }
 
 export function schemePath(scheme: TpScheme): string {

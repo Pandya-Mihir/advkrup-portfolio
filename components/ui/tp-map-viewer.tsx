@@ -10,10 +10,11 @@ import {
   wheelFilter,
   wheelStep,
 } from "@/lib/tp-map/tiles";
-import { tileLevels, type TpScheme } from "@/lib/seo/dholera";
+import { tileLevels, type ZoomMap } from "@/lib/seo/dholera";
 
 /**
- * A zoomable TP scheme map.
+ * A zoomable map: a TP scheme plan (preview plus detail tiles) or a village
+ * map (one image, no tiles).
  *
  * The 1600 px preview is a real <img> in the server HTML — it is what search
  * engines index and what a visitor sees first. Zooming past the point where
@@ -32,7 +33,7 @@ const CONTROLS = [
   { label: "Reset zoom", text: "⟲", factor: 0 },
 ];
 
-export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; priority?: boolean }) {
+export function TpMapViewer({ map, priority = false }: { map: ZoomMap; priority?: boolean }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<ZoomBehavior<HTMLDivElement, unknown> | null>(null);
@@ -46,9 +47,9 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
   // "Hold Ctrl/⌘ to zoom", shown when the wheel scrolls the page over the map.
   const [hint, setHint] = useState({ shown: false, key: "Ctrl" });
 
-  const { grid, preview } = scheme;
-  const maxZoom = scheme.maxZoom ?? maxZoomFor(grid);
-  const levels = useMemo(() => tileLevels(scheme), [scheme]);
+  const { grid, preview } = map;
+  const maxZoom = map.maxZoom ?? maxZoomFor(grid);
+  const levels = useMemo(() => tileLevels(map), [map]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -168,7 +169,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
       <div
         ref={frameRef}
         role="group"
-        aria-label={`Zoomable map: ${scheme.name}`}
+        aria-label={`Zoomable map: ${map.name}`}
         className={`relative w-full overflow-hidden border border-[#cdc6b9]/70 bg-white select-none ${
           zoomed ? "cursor-grab active:cursor-grabbing" : ""
         }`}
@@ -178,7 +179,7 @@ export function TpMapViewer({ scheme, priority = false }: { scheme: TpScheme; pr
           {/* eslint-disable-next-line @next/next/no-img-element -- static asset, sized by the frame; the custom loader would pass it through untouched */}
           <img
             src={preview.src}
-            alt={scheme.alt}
+            alt={map.alt}
             width={preview.width}
             height={preview.height}
             loading={priority ? "eager" : "lazy"}

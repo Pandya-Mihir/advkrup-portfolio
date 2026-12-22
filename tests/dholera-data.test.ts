@@ -120,3 +120,8 @@ test("every resolution level's tiles are in public/, coarsest first", () => {
 test("TPS-2's small print gets a deeper zoom", () => {
   assert.equal(getScheme("tps-2")?.maxZoom, 40);
 });
+
+test("tileLevels: a single-image map has no tile levels", () => {
+  const map = { ...DHOLERA_SCHEMES[0], tileBase: undefined, midTiles: undefined };
+  assert.deepEqual(tileLevels(map), []);
+});

@@ -257,7 +257,7 @@ export default function DholeraMapPage() {
 
           <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-          <TpMapViewer scheme={s} priority={i === 0} />
+          <TpMapViewer map={s} priority={i === 0} />
 
           <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div>

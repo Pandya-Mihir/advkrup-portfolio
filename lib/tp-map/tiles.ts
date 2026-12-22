@@ -140,7 +140,7 @@ export function pickLevel(
   dpr: number,
   previewWidth: number
 ): number | null {
-  if (!shouldLoadDetail(k, displayWidth, dpr, previewWidth)) return null;
+  if (levels.length === 0 || !shouldLoadDetail(k, displayWidth, dpr, previewWidth)) return null;
   const needed = k * displayWidth * dpr;
   const index = levels.findIndex((level) => level.fullWidth * 1.25 >= needed);
   return index === -1 ? levels.length - 1 : index;
