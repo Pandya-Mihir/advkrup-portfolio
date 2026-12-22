@@ -59,7 +59,7 @@ export function TpMapPlans({
             download
             className="t-action mt-4 inline-block text-[#fe5545] transition-colors duration-200 hover:text-[#161513]"
           >
-            Download the {plan.label.toLowerCase()} plan (PDF) →
+            Download this plan (PDF) →
           </a>
         </>
       ) : (

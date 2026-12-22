@@ -22,6 +22,7 @@ import {
   DHOLERA_UPDATED,
   getScheme,
   schemePath,
+  zoomMapOf,
 } from "@/lib/seo/dholera";
 import { DholeraDisclaimer, DHOLERA_CREDIT } from "../disclaimer";
 import { VILLAGES_PATH, neighbourSlug } from "@/lib/seo/dholera-villages";
@@ -204,7 +205,7 @@ export default async function SchemePage({ params }: { params: Promise<{ scheme:
 
         <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-        <TpMapPlans map={s} plans={s.plans ?? []} priority />
+        <TpMapPlans map={zoomMapOf(s)} plans={s.plans ?? []} priority />
 
         <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-baseline md:gap-10">
           <p className="t-body-sm text-[#161513]/75">{s.caption}</p>

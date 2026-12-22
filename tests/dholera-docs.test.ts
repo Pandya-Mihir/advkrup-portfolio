@@ -56,3 +56,19 @@ test("no document is described as a final or preliminary TP scheme", () => {
 test("the land-use legend has its 15 zones", () => {
   assert.equal(LAND_USE_ZONES.length, 15);
 });
+
+test("chapter 10 regulates 14 zones; the coastal regulation zone is chapter 26", async () => {
+  const { CHAPTER_10_ZONES } = await import("../lib/seo/dholera-docs.ts");
+  assert.equal(CHAPTER_10_ZONES.length, 14);
+  assert.ok(!CHAPTER_10_ZONES.includes("Coastal Regulation Zone"));
+});
+
+test("document copy says only what the scans say", async () => {
+  const { GDCR_FAQS } = await import("../lib/seo/dholera-docs.ts");
+  const text = DHOLERA_DOCS.map((d) => `${d.title} ${d.summary}`).join(" ");
+  assert.doesNotMatch(text, /prepared, published and submitted/);
+  assert.doesNotMatch(text, /start of TP Scheme 5/);
+  assert.doesNotMatch(DHOLERA_DOCS.find((d) => d.id === "tp-1-2-sanction-1")!.title, /Schemes 1 and 2/);
+  assert.match(DHOLERA_DOCS.find((d) => d.id === "airport-land")!.summary, /new, impartible and restricted tenure/);
+  assert.doesNotMatch(GDCR_FAQS.map((f) => f.a).join(" "), /also issued the regulations in English/);
+});

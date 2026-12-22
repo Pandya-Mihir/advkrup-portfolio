@@ -78,7 +78,7 @@ export default function DholeraDocumentsPage() {
           faqSchema(DOCS_FAQS, DOCS_PATH),
           itemListSchema(
             DOCS_PATH,
-            DHOLERA_DOCS.map((d) => ({ name: d.title, path: d.file }))
+            DHOLERA_DOCS.map((d) => ({ name: d.title, path: `${DOCS_PATH}#${d.id}` }))
           )
         )}
       />

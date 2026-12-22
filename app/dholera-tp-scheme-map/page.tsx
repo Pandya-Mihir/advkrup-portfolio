@@ -27,6 +27,7 @@ import {
   DHOLERA_TITLE,
   DHOLERA_UPDATED,
   schemePath,
+  zoomMapOf,
   villageIndex,
 } from "@/lib/seo/dholera";
 import { DholeraDisclaimer, DHOLERA_CREDIT } from "./disclaimer";
@@ -259,14 +260,14 @@ export default function DholeraMapPage() {
 
           <p className="t-body-sm measure-wide mb-6 text-[#161513]/75">{s.statusDetail}</p>
 
-          <TpMapPlans map={s} plans={s.plans ?? []} priority={i === 0} />
+          <TpMapPlans map={zoomMapOf(s)} plans={s.plans ?? []} priority={i === 0} />
 
           <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div>
               <p className="t-eyebrow mb-3">Villages (part)</p>
               <p className="t-body">{s.villages.map((v) => v.name).join(" · ")}</p>
               {s.totalAreaSqKm !== undefined && (
-                <p className="t-body-sm mt-2 text-[#161513]/65">{s.totalAreaSqKm} sq km</p>
+                <p className="t-body-sm mt-2 text-[#161513]/65">{s.totalAreaSqKm.toFixed(2)} sq km</p>
               )}
               {s.subSchemes.length > 0 && (
                 <p className="t-body-sm mt-2 text-[#161513]/65">
@@ -352,7 +353,7 @@ export default function DholeraMapPage() {
             );
           })}
         </ul>
-              <p className="t-body mt-10 flex flex-wrap gap-x-10 gap-y-3">
+        <p className="t-body mt-10 flex flex-wrap gap-x-10 gap-y-3">
           <Link href={DP_PATH} className="t-action transition-colors duration-200 hover:text-[#fe5545]">
             Development Plan land-use map →
           </Link>

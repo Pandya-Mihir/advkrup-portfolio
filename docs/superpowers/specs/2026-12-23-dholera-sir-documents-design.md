@@ -95,7 +95,7 @@ Plans:
 
 ## Assets
 
-- **PDFs** are copied to `public/docs/dholera/` under descriptive names, with any C2PA manifest stripped. The documents are about 50 MB in all. One exception: the GDCR (3.7 MB) is served as is.
+- **PDFs** are copied to `public/docs/dholera/` under descriptive names, as byte copies (checked: none carries a C2PA manifest). The documents are about 50 MB in all. One exception: the GDCR (3.7 MB) is served as is.
 - **Maps** are rendered by `scripts/render-tp-maps/build.mjs`, with new entries for TPS-4 and TPS-6 and for the OP and FP variants, plus the land-use plan.
   - The land-use plan's crop is chosen by viewing the render.
   - Plan assets add about 40 MB.

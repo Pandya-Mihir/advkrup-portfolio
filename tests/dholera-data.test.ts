@@ -164,3 +164,20 @@ test("tileLevels: a single-image map has no tile levels", () => {
   const map = { ...DHOLERA_SCHEMES[0], tileBase: undefined, midTiles: undefined };
   assert.deepEqual(tileLevels(map), []);
 });
+
+test("the master status FAQ writes every notification number in full", () => {
+  const faq = DHOLERA_FAQS.find((f) => /final\?$/.test(f.q))!;
+  for (const n of ["SIRAA/06/2013/439", "SIRAA/07/2013/440", "SIRAA/08/2013/441", "SIRAA/09/2013/442"]) assert.ok(faq.a.includes(n), n);
+});
+
+test("facts-checked date is the day TPS-4 and TPS-6 were read", async () => {
+  const { DHOLERA_UPDATED } = await import("../lib/seo/dholera.ts");
+  assert.equal(DHOLERA_UPDATED, "2026-12-23");
+});
+
+test("zoomMapOf sends the viewer only what it draws", async () => {
+  const { zoomMapOf } = await import("../lib/seo/dholera.ts");
+  const keys = Object.keys(zoomMapOf(DHOLERA_SCHEMES[1])).sort();
+  for (const k of keys) assert.ok(["alt", "grid", "maxZoom", "midTiles", "name", "preview", "tileBase"].includes(k), k);
+  assert.ok(!("faqs" in zoomMapOf(DHOLERA_SCHEMES[1])));
+});

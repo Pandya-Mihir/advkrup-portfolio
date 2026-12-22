@@ -175,7 +175,7 @@ export const DHOLERA_DOCS: DholeraDoc[] = [
     date: "Gazette No. 63, 15 September 2012",
     language: "Gujarati",
     pages: 4,
-    summary: "Notices publishing the draft proposals of TP Schemes 3 and 4 (and the start of TP Scheme 5), inviting objections within one month, by 14 October 2012.",
+    summary: "Notices publishing the draft proposals of TP Schemes 3 and 4, inviting objections within one month, by 14 October 2012.",
     file: `${DOCS}/dholera-tp-3-4-draft-publication-2012.pdf`,
     related: tpPage(4),
   },
@@ -194,13 +194,13 @@ export const DHOLERA_DOCS: DholeraDoc[] = [
   {
     id: "tp-1-2-sanction-1",
     group: "tp-schemes",
-    title: "Sanction of Draft TP Schemes 1 and 2 (Gazette page 323-1)",
+    title: "Sanction of Draft TP Scheme 1 (Gazette page 323-1)",
     issuer: APEX,
     number: "SIRAA/03/2012/566-A",
     date: "3 October 2012 (Gazette Extra No. 323, 11 October 2012)",
     language: "English",
     pages: 1,
-    summary: "First page of the sanction of Draft TP Scheme 1: the recital that the draft was prepared, published and submitted on 15 September 2012.",
+    summary: "First page of the sanction of Draft TP Scheme 1: its recitals, including that the draft was submitted to the Apex Authority on 15 September 2012.",
     file: `${DOCS}/dholera-tp-1-2-sanction-2012-page-1.pdf`,
     related: tpPage(1),
   },
@@ -244,7 +244,7 @@ export const DHOLERA_DOCS: DholeraDoc[] = [
     date: "August 2008 (day unclear on the scan)",
     language: "English",
     pages: 2,
-    summary: "Allots 1,690.22 ha of Government land in Pipli, Pacchham and Valinda (Dhandhuka taluka) to GICC for a new international airport, on new and restricted tenure.",
+    summary: "Allots 1,690.22 ha of Government land in Pipli, Pacchham and Valinda (Dhandhuka taluka) to GICC for a new international airport, on new, impartible and restricted tenure.",
     file: `${DOCS}/dholera-airport-land-allotment-2008.pdf`,
   },
   {
@@ -325,6 +325,27 @@ export const LAND_USE_ZONES: { name: string; colour: string }[] = [
   { name: "Coastal Regulation Zone", colour: "#c5ffff" },
 ];
 
+/**
+ * The zones chapter 10 of the GDCR regulates (sections 10.2–10.15). The
+ * Coastal Regulation Zone is not among them: chapter 26 covers it.
+ */
+export const CHAPTER_10_ZONES = [
+  "Residential",
+  "High Access Corridor",
+  "City Centre",
+  "Knowledge and IT",
+  "Industrial",
+  "Logistics",
+  "Village Buffer",
+  "Recreation, Sports and Entertainment",
+  "Green Space",
+  "Agriculture",
+  "Solar Park",
+  "Tourism and Resorts",
+  "Strategic Infrastructure",
+  "Public Facility",
+];
+
 export const SIR_ACT_CHAPTERS = [
   "Preliminary",
   "Declaration of Special Investment Region",
@@ -403,7 +424,7 @@ export const GDCR_FAQS: SiteFaq[] = [
   },
   {
     q: "Is there an English version of the Dholera GDCR?",
-    a: "The edition on this page is the Gujarati one (336 pages). DSIRDA also issued the regulations in English; ask DSIRDA for the current official copy.",
+    a: "This page holds the Gujarati edition (336 pages). Ask DSIRDA about an English edition and for the current official copy.",
   },
   {
     q: "Why does the GDCR say \"Draft\"?",

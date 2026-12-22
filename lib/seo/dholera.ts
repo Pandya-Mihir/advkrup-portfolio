@@ -535,6 +535,24 @@ export function tileUrl(scheme: TpScheme, row: number, col: number): string {
   return `${scheme.tileBase}/${row}-${col}.webp`;
 }
 
+/**
+ * Just the fields the viewer draws. Server pages pass this rather than the
+ * whole scheme, so FAQs and page copy are not serialised into the client
+ * payload once per map.
+ */
+export function zoomMapOf(map: ZoomMap): ZoomMap {
+  const { name, alt, preview, grid, tileBase, midTiles, maxZoom } = map;
+  return {
+    name,
+    alt,
+    preview,
+    grid,
+    ...(tileBase ? { tileBase } : {}),
+    ...(midTiles ? { midTiles } : {}),
+    ...(maxZoom ? { maxZoom } : {}),
+  };
+}
+
 /** Tile levels from coarsest to finest; none for a map without tiles. */
 export function tileLevels(map: ZoomMap): { grid: TileGrid; base: string }[] {
   if (!map.tileBase) return [];
@@ -591,7 +609,7 @@ export const DHOLERA_KEYWORDS = [
   "dholera sir map",
 ];
 /** The date these pages' facts were last checked against the DSIRDA site. */
-export const DHOLERA_UPDATED = "2026-12-22";
+export const DHOLERA_UPDATED = "2026-12-23";
 
 export const DHOLERA_FAQS: SiteFaq[] = [
   {
@@ -604,7 +622,7 @@ export const DHOLERA_FAQS: SiteFaq[] = [
   },
   {
     q: "Are the Dholera TP schemes on this page final?",
-    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3, 4, 5 and 6 on 24 October 2013 (notifications SIRAA/06/2013/439, /440, /441 and /442 of 2013, each subject to the modifications listed in it). Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your scheme or sub-scheme on the DSIRDA site before relying on an FP.",
+    a: "The plans on this page are the drafts. The Apex Authority (GIDB) sanctioned the drafts of TP Schemes 1 and 2 on 3 October 2012, and of TP Schemes 3, 4, 5 and 6 on 24 October 2013 (notifications SIRAA/06/2013/439, SIRAA/07/2013/440, SIRAA/08/2013/441 and SIRAA/09/2013/442, each subject to the modifications listed in it). Under the Gujarat Town Planning and Urban Development Act, 1976 the preliminary and final schemes follow, and DSIRDA has since published preliminary schemes for some sub-schemes. An FP's position and area can change between stages, so check the current stage of your scheme or sub-scheme on the DSIRDA site before relying on an FP.",
   },
   {
     q: "How much land is deducted in the Dholera TP schemes?",

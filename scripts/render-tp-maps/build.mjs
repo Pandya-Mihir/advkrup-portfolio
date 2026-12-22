@@ -49,14 +49,14 @@ const SCHEMES = [
   { id: "6", ...tp(6), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-6-OP-FP-PLAN.pdf`, rotate: 90, ...WIDE,
     share: "Dholera TP Scheme 6 Map (Draft)" },
   // The separate original plot (OP) and final plot (FP) plans.
-  { id: "1-fp", ...tp(1, "fp"), pdf: `${R}/05_Sanctioned_DTPS_1-2-3/FP-Plan-DTPS-1.pdf`, scale: 10, rotate: 90, fullWidth: 8000 },
+  { id: "1-fp", ...tp(1, "fp"), pdf: `${R}/05_Sanctioned_DTPS_1-2-3/FP-Plan-DTPS-1.pdf`, scale: 10, rotate: -90, fullWidth: 8000 },
   { id: "3-op", ...tp(3, "op"), pdf: `${R}/03_Draft_TP_Schemes_DTPS-3-4/DTPS-3-OP-PLAN.pdf`, rotate: -90, ...WIDE },
   { id: "3-fp", ...tp(3, "fp"), pdf: `${R}/03_Draft_TP_Schemes_DTPS-3-4/DTPS-3-FP-PLAN.pdf`, rotate: -90, ...WIDE },
   { id: "4-fp", ...tp(4, "fp"), pdf: `${R}/03_Draft_TP_Schemes_DTPS-3-4/DTPS-4-FP-PLAN.pdf`, rotate: -90, ...WIDE },
   { id: "5-op", ...tp(5, "op"), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-5-OP-PLAN.pdf`, rotate: -90, ...WIDE },
   { id: "5-fp", ...tp(5, "fp"), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-5-FP-PLAN.pdf`, rotate: -90, ...WIDE },
   { id: "6-op", ...tp(6, "op"), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-6-OP-PLAN.pdf`, rotate: 90, ...WIDE },
-  { id: "6-fp", ...tp(6, "fp"), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-6-FP-PLAN.pdf`, rotate: -90, ...WIDE },
+  { id: "6-fp", ...tp(6, "fp"), pdf: `${R}/04_Draft_TP_Schemes_DTPS-5-6/DTPS-6-FP-PLAN.pdf`, rotate: 90, ...WIDE },
   // The Development Plan's proposed land-use map, cut to the drawing so
   // most of the border stamp falls away (crop in fractions of the turned
   // render).

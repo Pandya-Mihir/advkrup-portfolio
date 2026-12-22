@@ -68,7 +68,6 @@ const HISTORY = [
   { date: "24 December 2010", what: "DSIRDA submits the Draft Development Plan with the GDCR to the Apex Authority." },
   { date: "5 January 2011", what: "The draft is published." },
   { date: "5 January 2012", what: "Its modifications are published." },
-  { date: "31 May 2012", what: "The plan is submitted under section 16 of the SIR Act." },
   { date: "10 September 2012", what: "The Apex Authority (GIDB) sanctions it as the Final Development Plan, in force the same day (SIRAA/01/2012/525)." },
 ];
 
@@ -146,7 +145,7 @@ export default function DevelopmentPlanPage() {
           </h2>
           <p className="t-body measure mb-10 text-[#161513]/70">
             As named in the plan&rsquo;s legend. What each zone permits is set
-            by chapter 10 of the GDCR.
+            by chapter 10 of the GDCR; the Coastal Regulation Zone by chapter 26.
           </p>
           <DrawLine className="mb-10 h-px w-full bg-[#cdc6b9]/30" />
         </FadeUp>

@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { FaqSection } from "@/components/seo/faq-section";
 import { breadcrumbSchema, faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import {
+  CHAPTER_10_ZONES,
   DHOLERA_DOCS,
   DOCS_PATH,
   DOCS_UPDATED,
@@ -15,7 +16,6 @@ import {
   GDCR_FAQS,
   GDCR_PATH,
   GDCR_TITLE,
-  LAND_USE_ZONES,
 } from "@/lib/seo/dholera-docs";
 import { DocRow, DocsClose, DocsDisclaimer, DocsHero, docsMetadata } from "../dholera-sir-documents/shared";
 
@@ -109,10 +109,11 @@ export default function GdcrPage() {
           Chapter 10: the zones
         </h2>
         <p className="t-body measure mb-8 text-[#161513]/70">
-          Chapter 10 has a regulation for each zone of the Development Plan.
-          See where each zone lies on the land-use map.
+          Sections 10.2 to 10.15 regulate these 14 zones of the Development
+          Plan. The Coastal Regulation Zone is covered by chapter 26. See
+          where each zone lies on the land-use map.
         </p>
-        <p className="t-body max-w-4xl">{LAND_USE_ZONES.map((z) => z.name).join(" · ")}</p>
+        <p className="t-body max-w-4xl">{CHAPTER_10_ZONES.join(" · ")}</p>
         <Link
           href={DP_PATH}
           className="t-action mt-8 inline-block border-b border-[#161513]/40 pb-1 transition-colors duration-300 hover:border-[#fe5545] hover:text-[#fe5545]"
