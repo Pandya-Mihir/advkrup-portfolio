@@ -25,6 +25,11 @@ export type DholeraVillage = {
   altNames: string[];
   /** The village name as printed in the map's Gujarati header. */
   gujarati: string;
+  /**
+   * Taluka and district as printed in the map's header. Boundaries have
+   * been redrawn since the maps were made, so the pages always say "as
+   * printed on the map" and never state these as current fact.
+   */
   taluka: string;
   district: string;
   /** Villages shown around it on the map's index map, as printed. */
@@ -148,8 +153,8 @@ const schemeNames = (v: DholeraVillage) => villageSchemes(v).map(({ scheme }) =>
 
 export function villageDescription(v: DholeraVillage): string {
   const schemes = schemeNames(v);
-  const tp = schemes.length ? `, and its Dholera ${list(schemes)} map${schemes.length > 1 ? "s" : ""}` : "";
-  return `Zoomable Government of Gujarat village map of ${v.name}, ${v.taluka} taluka, with survey numbers${tp}. Not to scale.`;
+  const tp = schemes.length ? `, and links to its Dholera ${list(schemes)} map${schemes.length > 1 ? "s" : ""}` : "";
+  return `Zoomable Government of Gujarat village map of ${v.name} with survey numbers${tp}. Not to scale.`;
 }
 
 export function villageKeywords(v: DholeraVillage): string[] {
@@ -163,7 +168,7 @@ export function villageFaqs(v: DholeraVillage): SiteFaq[] {
   const parts = villageSchemes(v);
   const where: SiteFaq = {
     q: `Where can I see the ${v.name} village map with survey numbers?`,
-    a: `This page shows the Government of Gujarat village map of ${v.name} (${v.gujarati}), ${v.taluka} taluka, ${v.district} district, with each holding's survey number. Zoom in to read the numbers, or download the original image. The map is marked "For official use only" and is not to scale: for any transaction, get a certified map from the District Inspector of Land Records (DILR).`,
+    a: `This page shows the Government of Gujarat village map of ${v.name} (${v.gujarati}) with each holding's survey number; the map places the village in ${v.taluka} taluka, ${v.district} district, as printed on the map. Zoom in to read the numbers, or download the original image. The map is marked "For official use only" and is not to scale: for any transaction, get a certified map from the District Inspector of Land Records (DILR).`,
   };
   if (parts.length === 0) {
     return [

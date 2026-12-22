@@ -88,3 +88,21 @@ test("every other spelling is in the title or keywords", () => {
 test("no village lists itself as its own neighbour", () => {
   for (const x of DHOLERA_VILLAGES) assert.ok(!x.neighbours.some((n) => neighbourSlug(n) === x.slug), x.slug);
 });
+
+test("downloads carry no embedded content credentials (C2PA) from the copy we were given", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  for (const f of readdirSync("public/maps/dholera/villages").filter((n) => n.endsWith(".jpg"))) {
+    assert.ok(!readFileSync(`public/maps/dholera/villages/${f}`).includes("c2pa"), f);
+  }
+});
+
+test("every village's taluka is given as printed on the map, not as a current fact", () => {
+  for (const x of DHOLERA_VILLAGES) {
+    const where = villageFaqs(x)[0].a;
+    assert.match(where, /as printed on the map/, x.slug);
+  }
+});
+
+test("the meta description links to the TP map rather than claiming to contain it", () => {
+  assert.match(villageDescription(v("kadipur")), /links to its Dholera TP Scheme 1 and TP Scheme 2 maps/);
+});

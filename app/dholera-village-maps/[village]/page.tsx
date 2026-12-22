@@ -167,8 +167,7 @@ export default async function VillagePage({ params }: { params: Promise<{ villag
               <WordReveal text="village map." delay={0.3} />
             </span>
             <span className="t-hero-sub measure-wide mt-7 block">
-              {label} village map with survey numbers — {v.gujarati} ગામ નકશો,{" "}
-              {v.taluka} taluka, {v.district} district
+              {label} village map with survey numbers — Dholera SIR ({v.gujarati} ગામ નકશો)
             </span>
           </h1>
 
@@ -205,6 +204,8 @@ export default async function VillagePage({ params }: { params: Promise<{ villag
         <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-baseline md:gap-10">
           <p className="t-body-sm text-[#161513]/75">
             Source: {VILLAGES_CREDIT}. Marked &ldquo;For official use only&rdquo;.
+            The map&rsquo;s header places {v.name} in {v.taluka} taluka,{" "}
+            {v.district} district.
           </p>
           <a
             href={v.download}
@@ -253,16 +254,16 @@ export default async function VillagePage({ params }: { params: Promise<{ villag
         )}
       </section>
 
-      <SurveyToFinalPlot
-        schemeLinks={
-          parts.length > 0
-            ? parts.map(({ scheme }) => ({
-                href: schemePath(scheme),
-                label: `Dholera TP Scheme ${scheme.number} map`,
-              }))
-            : undefined
-        }
-      />
+      {/* Only where a TP map on this site covers the village: the steps
+          send the reader to that map. */}
+      {parts.length > 0 && (
+        <SurveyToFinalPlot
+          schemeLinks={parts.map(({ scheme }) => ({
+            href: schemePath(scheme),
+            label: `Dholera TP Scheme ${scheme.number} map`,
+          }))}
+        />
+      )}
 
       {/* ── Around the village ─────────────────────────────────── */}
       <section aria-labelledby="around-title" className="px-8 py-20 md:px-12 md:py-24">

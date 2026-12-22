@@ -9,6 +9,7 @@ import {
   visibleTiles,
   wheelFilter,
   wheelStep,
+  showWheelHint,
   type TileGrid,
 } from "../lib/tp-map/tiles.ts";
 
@@ -170,4 +171,15 @@ test("never more than 12 tiles mounted, at any zoom, on any screen", () => {
 test("pickLevel: a map with no tile set always shows its preview", () => {
   assert.equal(pickLevel([], 6, 360, 3, 1587), null);
   assert.equal(pickLevel([], 1, 1440, 2, 1587), null);
+});
+
+test("showWheelHint: only for a plain vertical wheel after the pointer moved onto the map", () => {
+  const wheel = { deltaX: 0, deltaY: 100, ctrlKey: false, metaKey: false };
+  assert.equal(showWheelHint(wheel, true), true);
+  // Scrolling the page with the cursor parked: the map slides under it.
+  assert.equal(showWheelHint(wheel, false), false);
+  assert.equal(showWheelHint({ ...wheel, ctrlKey: true }, true), false);
+  assert.equal(showWheelHint({ ...wheel, metaKey: true }, true), false);
+  // A horizontal swipe is not an attempt to zoom.
+  assert.equal(showWheelHint({ ...wheel, deltaX: 40, deltaY: 3 }, true), false);
 });

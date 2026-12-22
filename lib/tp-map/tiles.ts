@@ -115,6 +115,19 @@ export function wheelFilter(e: GestureEvent, k: number): boolean {
 }
 
 /**
+ * Whether a wheel event over the map should show "Hold Ctrl/⌘ to zoom".
+ * Only a plain vertical wheel, and only once the pointer has moved onto the
+ * map (`armed`): while the page scrolls under a parked cursor the map slides
+ * beneath it, and dimming it on every pass would get in the way of reading.
+ */
+export function showWheelHint(
+  e: { deltaX: number; deltaY: number; ctrlKey: boolean; metaKey: boolean },
+  armed: boolean
+): boolean {
+  return armed && !e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) > Math.abs(e.deltaX);
+}
+
+/**
  * d3-zoom's wheelDelta: log2 of the scale change for one wheel event. The
  * rate is d3-zoom's own (×10 with a modifier, so a trackpad pinch's many
  * small events feel natural), capped at half a power of two per event: a

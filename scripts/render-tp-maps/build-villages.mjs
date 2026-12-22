@@ -5,7 +5,7 @@
  * gets a WebP for the viewer, a thumbnail, the original JPEG as the
  * download and a link-preview image. Run by hand; the output is committed.
  */
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -47,13 +47,33 @@ for (const [slug, name, file] of VILLAGES) {
   const base = join(OUT, `dholera-${slug}-village-map`);
   const info = await sharp(src).webp({ quality: 85 }).toFile(`${base}.webp`);
   await sharp(src).resize({ width: 480 }).webp({ quality: 80 }).toFile(`${base}-thumb.webp`);
-  copyFileSync(src, `${base}.jpg`);
+  writeFileSync(`${base}.jpg`, withoutApp11(readFileSync(src)));
   const crop = await densest(src);
   await shareImage(src, crop, `${name} Village Map — Dholera SIR`, `${base}-share.jpg`);
   if (slug === "dholera") {
     await shareImage(src, crop, "Dholera SIR Village Maps", join(OUT, "dholera-village-maps-share.jpg"));
   }
   console.log(JSON.stringify({ slug, width: info.width, height: info.height, crop }));
+}
+
+/**
+ * The JPEG with its APP11 segments dropped and nothing else touched. The
+ * copies we were given carry a C2PA content-credentials manifest (APP11)
+ * from the tool that downloaded them; served as-is, a credentials checker
+ * would report the Government map as possibly AI-modified.
+ */
+function withoutApp11(jpeg) {
+  const parts = [jpeg.subarray(0, 2)];
+  let i = 2;
+  while (i < jpeg.length && jpeg[i] === 0xff) {
+    const marker = jpeg[i + 1];
+    // Start of scan: the rest is image data.
+    if (marker === 0xda) return Buffer.concat([...parts, jpeg.subarray(i)]);
+    const end = i + 2 + jpeg.readUInt16BE(i + 2);
+    if (marker !== 0xeb) parts.push(jpeg.subarray(i, end));
+    i = end;
+  }
+  throw new Error("not a baseline JPEG: no start-of-scan marker");
 }
 
 /** The CROP-sized window inside AREA with the most ink: parcels, not blank land. */

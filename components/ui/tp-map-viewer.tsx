@@ -8,6 +8,7 @@ import {
   pickLevel,
   visibleTiles,
   wheelFilter,
+  showWheelHint,
   wheelStep,
 } from "@/lib/tp-map/tiles";
 import { tileLevels, type ZoomMap } from "@/lib/seo/dholera";
@@ -132,14 +133,27 @@ export function TpMapViewer({
       if (e.touches.length < 2) pinch = null;
     };
     // A plain wheel scrolls the page, so say how to zoom instead — the same
-    // overlay Google Maps embeds show.
+    // overlay Google Maps embeds show — but only to someone who pointed at
+    // the map (see showWheelHint). Scrolling disarms it until the pointer
+    // moves again; the browser's own hover updates after a scroll have no
+    // movement, so they do not re-arm it.
     let hintTimer: number | undefined;
+    let armed = false;
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.movementX || e.movementY) armed = true;
+    };
+    const onScroll = () => {
+      armed = false;
+    };
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) return;
-      setHint({ shown: true, key: /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl" });
+      if (!showWheelHint(e, armed)) return;
+      const key = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+      setHint((h) => (h.shown && h.key === key ? h : { shown: true, key }));
       window.clearTimeout(hintTimer);
       hintTimer = window.setTimeout(() => setHint((h) => ({ ...h, shown: false })), 1200);
     };
+    frame.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
     frame.addEventListener("wheel", onWheel, { passive: true });
     frame.addEventListener("touchstart", onTouchStart, { passive: true });
     frame.addEventListener("touchmove", onTouchMove, { passive: false });
@@ -156,6 +170,8 @@ export function TpMapViewer({
       resize.disconnect();
       window.clearTimeout(hintTimer);
       frame.removeEventListener("wheel", onWheel);
+      frame.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
       frame.removeEventListener("touchstart", onTouchStart);
       frame.removeEventListener("touchmove", onTouchMove);
       frame.removeEventListener("touchend", onTouchEnd);

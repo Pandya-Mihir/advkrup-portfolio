@@ -167,7 +167,7 @@ export default function DholeraVillageMapsPage() {
                     {v.name} village map
                   </span>
                   <span className="t-body-sm block text-[#161513]/70">
-                    {v.gujarati} · {v.taluka} taluka
+                    {v.gujarati}
                   </span>
                   <span className="t-meta mt-2 block text-[#161513]/60">
                     {parts.length
@@ -193,7 +193,7 @@ export default function DholeraVillageMapsPage() {
           <thead>
             <tr className="t-meta border-b border-[#cdc6b9]">
               <th scope="col" className="py-3 pr-6 font-normal">Village</th>
-              <th scope="col" className="py-3 pr-6 font-normal">Taluka</th>
+              <th scope="col" className="py-3 pr-6 font-normal">Taluka (as on the map)</th>
               <th scope="col" className="py-3 font-normal">Dholera TP scheme maps</th>
             </tr>
           </thead>
