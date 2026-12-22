@@ -48,8 +48,11 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   // Allow ngrok tunnels (and any *.ngrok-free.app / *.ngrok.io domain)
-  // to load the dev server without HMR websocket blocking the page.
-  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok.io"],
+  // to load the dev server without HMR websocket blocking the page. The
+  // home-network range lets a phone on the same Wi-Fi open the dev server
+  // by IP; without it the dev scripts are blocked, React never hydrates and
+  // the page sits on its loading screen. Dev only — production ignores this.
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok.io", "192.168.*.*"],
   images: {
     /*
      * Images go straight to Sanity's / Unsplash's CDN rather than through the
