@@ -29,3 +29,22 @@ Per scheme `N` it writes:
 
 It prints one JSON line per scheme (`fullWidth`, `fullHeight`, `cols`,
 `rows`, preview size) for `lib/seo/dholera.ts`.
+
+## Village maps
+
+```bash
+node scripts/render-tp-maps/build-villages.mjs
+```
+
+Turns the 16 Government of Gujarat village maps
+(`reference/dholera-map/Dholera_SIR_Village_Map_<Village>.jpg`, 1587 × 1123)
+into `public/maps/dholera/villages/`. No PDF render or tiles: the maps are
+small enough to serve whole. Runs anywhere `sharp` does. Per village `slug`:
+
+| File | What |
+|------|------|
+| `dholera-<slug>-village-map.webp` | the map, for the viewer and search engines |
+| `dholera-<slug>-village-map-thumb.webp` | 480 px card thumbnail for the master page |
+| `dholera-<slug>-village-map.jpg` | byte copy of the source image, offered as a download |
+| `dholera-<slug>-village-map-share.jpg` | 1200 × 630 link preview (densest parcel area) |
+| `dholera-village-maps-share.jpg` | 1200 × 630 link preview for the master page (Dholera) |
