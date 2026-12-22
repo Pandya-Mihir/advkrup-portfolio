@@ -366,7 +366,7 @@ export function Navbar() {
               the strip sits in normal flow beneath them rather than pinned
               to the bottom — with five links, a pinned strip collided with
               "Contact" on short laptop windows and landscape phones. The type
-              also tracks the screen's height (11svh), not only its width,
+              also tracks the screen's height (9.5svh), not only its width,
               and if a screen is shorter still the dialog scrolls instead of
               clipping "Home" off the top.
             */}
@@ -387,7 +387,7 @@ export function Navbar() {
                         active={pathname === link.href}
                         radius={520}
                         onClick={() => setOpen(false)}
-                        className="t-serif-sm leading-[1.1] text-[clamp(2.25rem,min(8vw,11svh),5.5rem)]"
+                        className="t-serif-sm leading-[1.1] text-[clamp(2.25rem,min(8vw,9.5svh),5.5rem)]"
                       />
                     </motion.div>
                   ))}

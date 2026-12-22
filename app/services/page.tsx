@@ -12,6 +12,7 @@ import { FaqSection } from "@/components/seo/faq-section";
 import { SERVICES_FAQS } from "@/lib/seo/faqs";
 import { PAGE_BY_PRACTICE_AREA, SERVICE_PAGES } from "@/lib/seo/locations";
 import { PRACTICE } from "@/lib/seo/site";
+import { DHOLERA_PATH } from "@/lib/seo/dholera";
 import { LEDGER_AREAS, ledgerNo } from "@/lib/practice-ledger";
 
 export const metadata: Metadata = {
@@ -93,6 +94,20 @@ function PracticeAreaGuideLink({ area }: { area: string }) {
 const stats = [
   { value: "Gujarat", label: "High Court & Revenue Tribunals" },
   { value: "500+", label: "Matters Resolved" },
+];
+
+/** Every guide in the "Go deeper" index: the matter pages, then Dholera. */
+const GUIDES = [
+  ...SERVICE_PAGES.map((svc) => ({
+    href: `/${svc.slug}`,
+    name: svc.displayLines.join(" "),
+    heading: svc.h1,
+  })),
+  {
+    href: DHOLERA_PATH,
+    name: "Dholera Plot Checks",
+    heading: "Dholera TP scheme maps, village survey-number maps and SIR documents",
+  },
 ];
 
 /*
@@ -388,18 +403,18 @@ export default function ServicesPage() {
         {/* A ruled index, two columns from md: each guide's name with its
             page's heading under it. */}
         <ul className="grid grid-cols-1 border-t border-[#cdc6b9]/60 md:grid-cols-2 md:gap-x-12">
-          {SERVICE_PAGES.map((svc) => (
-            <li key={svc.slug} className="border-b border-[#cdc6b9]/60">
+          {GUIDES.map((g) => (
+            <li key={g.href} className="border-b border-[#cdc6b9]/60">
               <Link
-                href={`/${svc.slug}`}
+                href={g.href}
                 className="group flex items-baseline justify-between gap-6 py-5"
               >
                 <span>
                   <span className="t-card block transition-colors duration-200 group-hover:text-[#fe5545]">
-                    {svc.displayLines.join(" ")}
+                    {g.name}
                   </span>
                   <span className="t-body-sm mt-1 block text-[#161513]/65">
-                    {svc.h1}
+                    {g.heading}
                   </span>
                 </span>
                 <span
