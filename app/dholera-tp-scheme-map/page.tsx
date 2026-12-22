@@ -12,33 +12,40 @@ import {
   faqSchema,
   graph,
   imageObjectSchema,
+  itemListSchema,
   webPageSchema,
 } from "@/lib/seo/schema";
 import { PRACTICE, abs } from "@/lib/seo/site";
 import {
+  DHOLERA_ALL_SCHEMES,
   DHOLERA_DESCRIPTION,
   DHOLERA_FAQS,
   DHOLERA_KEYWORDS,
   DHOLERA_PATH,
   DHOLERA_SCHEMES,
+  DHOLERA_SHARE,
   DHOLERA_TITLE,
   DHOLERA_UPDATED,
+  schemePath,
+  villageIndex,
 } from "@/lib/seo/dholera";
+import { DholeraDisclaimer, DHOLERA_CREDIT } from "./disclaimer";
 
 /**
- * Dholera TP scheme maps — the page that owns the "dholera map" queries.
+ * Dholera TP scheme maps — the master page that owns the broad "dholera
+ * map" queries.
  *
- * DSIRDA's own OP/FP plans, zoomable to plot level, with the reading guide,
- * the draft-vs-final position and the buyer's checklist around them. The
- * maps are what people search for; the text around them is what lets the
- * page rank and what makes it a law practice's page rather than a broker's.
+ * Every hosted DSIRDA OP/FP plan, zoomable to plot level, with an overview
+ * of all six schemes, a village → scheme index, the reading guide, the
+ * draft-vs-final position and the buyer's checklist. Each scheme also has
+ * its own page (`[scheme]/page.tsx`) for its own queries; this page links
+ * to them and holds the shared explainers they link back to.
  *
  * Every map carries its status label and DSIRDA credit, and the page carries
  * a disclaimer: these are draft schemes, reproduced for reference.
  */
 
-const SHARE_IMAGE = "/maps/dholera/dholera-tp-scheme-3-share.jpg";
-const CREDIT = "Dholera Special Investment Regional Development Authority (DSIRDA), Gandhinagar";
+const SHARE_IMAGE = DHOLERA_SHARE;
 
 export const metadata: Metadata = {
   title: { absolute: DHOLERA_TITLE },
@@ -59,7 +66,7 @@ export const metadata: Metadata = {
         url: SHARE_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Dholera Draft TP Scheme 3 map, original and final plot plan",
+        alt: "Dholera draft TP scheme maps, original and final plot plans",
       },
     ],
   },
@@ -77,9 +84,9 @@ const LEGEND = [
   { term: "Red number and boundary", meaning: "Final plot (FP) — the plot the scheme allots." },
   { term: "Green number and boundary", meaning: "Original plot (OP) — the holding as it stood before the scheme." },
   { term: "Black number", meaning: "Survey number from the revenue record. \"Paiki\" or \"/P\" means part of a survey number." },
-  { term: "D-1, D-2 …", meaning: "Public purpose plots reserved by the scheme." },
+  { term: "D-1, D-2 …", meaning: "Public purpose plots reserved by the scheme (on TP Scheme 1, allotted to DSIRDA)." },
   { term: "Gamtal", meaning: "The existing village settlement." },
-  { term: "Orange bands", meaning: "DP / TP roads, with their width in metres." },
+  { term: "Orange or grey bands", meaning: "DP / TP roads, with their width in metres." },
   { term: "Blue", meaning: "Rivers, water bodies and talavs." },
   { term: "Magenta and dark-red lines", meaning: "The TP scheme (DTPS) boundary and the DSIRDA boundary." },
 ];
@@ -99,11 +106,11 @@ const CHECKLIST = [
   },
   {
     heading: "The scheme's stage",
-    body: "Both schemes on this page are sanctioned drafts, subject to modifications; preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
+    body: "All four schemes on this page are sanctioned drafts; preliminary schemes are being published sub-scheme by sub-scheme. An FP's position and area can change until the final scheme.",
   },
   {
     heading: "The deduction",
-    body: "The sanction notifications direct an average 50% deduction. The area you are paying for is the final plot's, not the original holding's.",
+    body: "The sanction notifications for TP Schemes 3 and 5 direct an average 50% deduction. Whatever the scheme, the area you are paying for is the final plot's, not the original holding's.",
   },
   {
     heading: "The seller's title",
@@ -115,8 +122,9 @@ export default function DholeraMapPage() {
   const trail = [
     { name: "Home", path: "/" },
     { name: "Areas Served", path: "/areas" },
-    { name: "Dholera TP Scheme Map", path: DHOLERA_PATH },
+    { name: "Dholera TP Scheme Maps", path: DHOLERA_PATH },
   ];
+  const villages = villageIndex();
 
   return (
     <main className="bg-[#f6f4f0] text-[#161513]">
@@ -132,6 +140,10 @@ export default function DholeraMapPage() {
           }),
           breadcrumbSchema(trail),
           faqSchema(DHOLERA_FAQS, DHOLERA_PATH),
+          itemListSchema(
+            DHOLERA_PATH,
+            DHOLERA_SCHEMES.map((s) => ({ name: `${s.name} map`, path: schemePath(s) }))
+          ),
           ...DHOLERA_SCHEMES.map((s) =>
             imageObjectSchema({
               path: DHOLERA_PATH,
@@ -141,7 +153,7 @@ export default function DholeraMapPage() {
               caption: s.caption,
               width: s.preview.width,
               height: s.preview.height,
-              creditText: CREDIT,
+              creditText: DHOLERA_CREDIT,
             })
           )
         )}
@@ -167,7 +179,7 @@ export default function DholeraMapPage() {
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li className="text-[#fe5545]">Dholera TP Scheme Map</li>
+                <li className="text-[#fe5545]">Dholera TP Scheme Maps</li>
               </ol>
             </nav>
           </HeroReveal>
@@ -186,15 +198,16 @@ export default function DholeraMapPage() {
               <WordReveal text="plot by plot." delay={0.3} />
             </span>
             <span className="t-hero-sub measure-wide mt-7 block">
-              Dholera TP Scheme Map — Draft TPS-3 and TPS-5 (DSIRDA)
+              Dholera TP Scheme Maps — Draft TPS 1, 2, 3 and 5 (DSIRDA)
             </span>
           </h1>
 
           <FadeUp delay={0.5}>
             <p className="t-lede measure">
               DSIRDA&rsquo;s original plot and final plot plans for Draft TP
-              Schemes 3 and 5, zoomable down to the plot number. Find a survey
-              number, read the final plot the scheme allots against it, and see
+              Schemes 1, 2, 3 and 5, covering {villages.length} villages and
+              zoomable down to the plot number. Find your village, read the
+              final plot the scheme allots against your survey number, and see
               what to check before you buy land in Dholera — from a land and
               revenue practice that verifies Dholera titles.
             </p>
@@ -210,6 +223,12 @@ export default function DholeraMapPage() {
                 {s.name.replace("Dholera ", "")} ↓
               </a>
             ))}
+            <a
+              href="#villages"
+              className="t-action border-b border-[#161513]/40 pb-1 transition-colors duration-300 hover:border-[#fe5545] hover:text-[#fe5545]"
+            >
+              Find your village ↓
+            </a>
           </FadeUp>
         </div>
       </section>
@@ -242,24 +261,28 @@ export default function DholeraMapPage() {
 
           <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div>
-              <p className="t-eyebrow mb-3">Sub-schemes</p>
-              <p className="t-body">{s.subSchemes.join(" · ")}</p>
-            </div>
-            <div>
               <p className="t-eyebrow mb-3">Villages (part)</p>
-              <ul className="t-body space-y-1">
-                {s.villages.map((v) => (
-                  <li key={v.name}>
-                    {v.name}
-                    {v.areaSqKm !== undefined && (
-                      <span className="text-[#161513]/55"> — {v.areaSqKm} sq km</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <p className="t-body">{s.villages.map((v) => v.name).join(" · ")}</p>
               {s.totalAreaSqKm !== undefined && (
-                <p className="t-body-sm mt-2 text-[#161513]/65">Total {s.totalAreaSqKm} sq km</p>
+                <p className="t-body-sm mt-2 text-[#161513]/65">{s.totalAreaSqKm} sq km</p>
               )}
+              {s.subSchemes.length > 0 && (
+                <p className="t-body-sm mt-2 text-[#161513]/65">
+                  Sub-schemes {s.subSchemes.join(" · ")}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-3">
+              <p className="t-eyebrow">TP Scheme {s.number} in detail</p>
+              <p className="t-body-sm text-[#161513]/75">
+                Village areas, what the plan shows and questions on this scheme.
+              </p>
+              <Link
+                href={schemePath(s)}
+                className="t-action text-[#fe5545] transition-colors duration-200 hover:text-[#161513]"
+              >
+                Dholera TP Scheme {s.number} map — full details →
+              </Link>
             </div>
             <div className="flex flex-col gap-3">
               <p className="t-eyebrow">Source</p>
@@ -284,6 +307,87 @@ export default function DholeraMapPage() {
         </section>
       ))}
 
+      {/* ── All six schemes ────────────────────────────────────── */}
+      <section aria-labelledby="all-schemes" className="border-t border-[#cdc6b9]/40 px-8 py-20 md:px-12 md:py-28">
+        <FadeUp>
+          <h2 id="all-schemes" className="t-section mb-4">
+            All Dholera TP schemes
+          </h2>
+          <DrawLine className="mb-12 h-px w-full bg-[#cdc6b9]/30" />
+        </FadeUp>
+        <ul className="grid grid-cols-1 border-t border-[#cdc6b9]/60 md:grid-cols-2 md:gap-x-12">
+          {DHOLERA_ALL_SCHEMES.map((row) => {
+            const hosted = DHOLERA_SCHEMES.find((s) => s.number === row.number);
+            return (
+              <li key={row.number} className="flex items-baseline justify-between gap-6 border-b border-[#cdc6b9]/60 py-5">
+                <span>
+                  <span className="t-card block">Draft TP Scheme {row.number}</span>
+                  <span className="t-body-sm mt-1 block text-[#161513]/60">
+                    {hosted
+                      ? `${hosted.villages.map((v) => v.name).join(", ")} · sanctioned ${hosted.sanctioned}`
+                      : "Plan not hosted here"}
+                  </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  {hosted && (
+                    <Link
+                      href={schemePath(hosted)}
+                      className="t-action text-[#fe5545] transition-colors duration-200 hover:text-[#161513]"
+                    >
+                      Map →
+                    </Link>
+                  )}
+                  <a
+                    href={row.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="t-meta text-[#161513]/55 transition-colors duration-200 hover:text-[#fe5545]"
+                  >
+                    DSIRDA ↗
+                  </a>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* ── Village index ──────────────────────────────────────── */}
+      <section aria-labelledby="villages" className="scroll-mt-24 bg-[#eeebe5] px-8 py-20 md:px-12 md:py-28">
+        <FadeUp>
+          <h2 id="villages" className="t-section mb-4">
+            Find your village
+          </h2>
+          <p className="t-body measure mb-12 text-[#161513]/70">
+            Each village below lies partly in the TP schemes listed beside it.
+            A village can fall in more than one scheme, so check which scheme
+            your survey number is in.
+          </p>
+        </FadeUp>
+        <ul className="grid grid-cols-1 border-t border-[#cdc6b9]/60 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-3">
+          {villages.map((v) => (
+            <li key={v.village} className="flex items-baseline justify-between gap-6 border-b border-[#cdc6b9]/60 py-4">
+              <span className="t-card">{v.village}</span>
+              <span className="flex gap-3">
+                {v.schemes.map((n) => {
+                  const s = DHOLERA_SCHEMES.find((x) => x.number === n)!;
+                  return (
+                    <Link
+                      key={n}
+                      href={schemePath(s)}
+                      aria-label={`${v.village} on Dholera TP Scheme ${n} map`}
+                      className="t-action text-[#fe5545] transition-colors duration-200 hover:text-[#161513]"
+                    >
+                      TPS-{n}
+                    </Link>
+                  );
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* ── Reading the map ────────────────────────────────────── */}
       <section aria-labelledby="legend-title" className="border-t border-[#cdc6b9]/40 px-8 py-20 md:px-12 md:py-28">
         <FadeUp>
@@ -301,10 +405,9 @@ export default function DholeraMapPage() {
           ))}
         </dl>
         <p className="t-body-sm measure-wide mt-8 text-[#161513]/65">
-          Both plans are marked &ldquo;not to scale&rdquo; and &ldquo;this plan
-          should not be used for measurements&rdquo;. Read positions and
-          numbers from them; take areas from the scheme documents and the
-          revenue record.
+          Every plan is marked &ldquo;this plan should not be used for
+          measurements&rdquo;. Read positions and numbers from them; take
+          areas from the scheme documents and the revenue record.
         </p>
       </section>
 
@@ -412,31 +515,7 @@ export default function DholeraMapPage() {
         </FadeUp>
       </section>
 
-      {/* ── Source and disclaimer ──────────────────────────────── */}
-      <section aria-label="Source and disclaimer" className="border-t border-[#cdc6b9]/40 px-8 py-10 md:px-12">
-        <p className="t-body-sm measure-wide text-[#161513]/60">
-          Maps: {CREDIT}, published on{" "}
-          {DHOLERA_SCHEMES.map((s, i) => (
-            <span key={s.id}>
-              {i > 0 && " and "}
-              <a
-                href={s.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-[#fe5545]"
-              >
-                {s.sourceUrl.replace("https://", "")}
-              </a>
-            </span>
-          ))}
-          . Reproduced from DSIRDA&rsquo;s public documents for reference. This
-          is not an official copy and this site is not affiliated with DSIRDA.
-          The plans are not to scale and not for measurement, and draft schemes
-          can change before the final scheme. Verify any plot with DSIRDA and
-          the revenue record before relying on it. Facts checked{" "}
-          {new Date(DHOLERA_UPDATED).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.
-        </p>
-      </section>
+      <DholeraDisclaimer schemes={DHOLERA_SCHEMES} />
 
       <Footer />
     </main>

@@ -240,6 +240,20 @@ export function imageObjectSchema(opts: {
   };
 }
 
+/** An ordered list of pages, e.g. the per-scheme map pages under a master page. */
+export function itemListSchema(path: string, items: { name: string; path: string }[]): Json {
+  return {
+    "@type": "ItemList",
+    "@id": `${abs(path)}#list`,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      url: abs(item.path),
+    })),
+  };
+}
+
 /** A geography- or service-scoped service offering, for the local pages. */
 export function localServiceSchema(opts: {
   path: string;
