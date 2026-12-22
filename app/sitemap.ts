@@ -4,7 +4,7 @@ import { LOCAL_PAGES } from "@/lib/seo/locations";
 import { getAllPosts } from "@/lib/sanity/queries";
 import { DHOLERA_PATH, DHOLERA_SCHEMES, DHOLERA_UPDATED, schemePath } from "@/lib/seo/dholera";
 import { DHOLERA_VILLAGES, VILLAGES_PATH, VILLAGES_UPDATED, villagePath } from "@/lib/seo/dholera-villages";
-import { ACT_PATH, DOCS_PATH, DOCS_UPDATED, DP_PATH, GDCR_PATH } from "@/lib/seo/dholera-docs";
+import { ACT_PATH, DHOLERA_DOCS, DOCS_PATH, DOCS_UPDATED, DP_PATH, GDCR_PATH } from "@/lib/seo/dholera-docs";
 
 /** Re-generate daily so new blog posts appear without a redeploy. */
 export const revalidate = 86400;
@@ -34,12 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
       images: DHOLERA_SCHEMES.map((s) => abs(s.preview.src)),
     },
+    // Each scheme page with its combined plan and its separate OP and FP
+    // plans, all of which it shows.
     ...DHOLERA_SCHEMES.map((s) => ({
       url: abs(schemePath(s)),
       lastModified: new Date(DHOLERA_UPDATED),
       changeFrequency: "monthly" as const,
       priority: 0.8,
-      images: [abs(s.preview.src)],
+      images: [s.preview.src, ...(s.plans ?? []).map((p) => p.map.preview.src)].map(abs),
     })),
     // The Dholera village survey maps — the master page and one per village.
     {
@@ -64,6 +66,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: path === DP_PATH ? 0.8 : 0.7,
       ...(path === DP_PATH ? { images: [abs("/maps/dholera/dholera-development-plan-land-use-map.webp")] } : {}),
     })),
+    // The documents and plans themselves: Google indexes PDFs, and searches
+    // like "dholera gdcr pdf" or "dholera tp 4 notification" want the file.
+    ...[
+      ...DHOLERA_DOCS.map((d) => d.file),
+      ...DHOLERA_SCHEMES.flatMap((s) => [s.pdf, ...(s.plans ?? []).map((p) => p.pdf)]),
+    ]
+      .filter((file, i, all) => all.indexOf(file) === i)
+      .map((file) => ({
+        url: abs(file),
+        lastModified: new Date(DOCS_UPDATED),
+        changeFrequency: "yearly" as const,
+        priority: 0.5,
+      })),
   ];
 
   // Local landing pages. Area pages outrank service pages on priority only

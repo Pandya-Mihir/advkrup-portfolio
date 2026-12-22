@@ -7,6 +7,11 @@ const PRIVATE = [
   "/studio/",
   "/api/",
   "/deed-form",   // client intake form, thin + duplicative for search
+  // The zoom viewer's map tiles: about 500 fragments of up to 2000 px,
+  // fetched only when a visitor zooms. Worthless as search results and a
+  // drain on crawl budget. The full-map previews (*-map.webp), the share
+  // images and the PDFs in the same folders stay crawlable.
+  "/maps/dholera/*-tiles",
 ];
 
 /*
