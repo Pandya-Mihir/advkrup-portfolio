@@ -419,6 +419,15 @@ export default function Home() {
                   </Link>
                 </li>
               ))}
+              <li className="border-b border-[#cdc6b9]">
+                <Link
+                  href="/jantri-calculator"
+                  className="t-body-sm group flex items-baseline justify-between gap-4 py-3.5 text-[#161513] transition-colors duration-200 hover:text-[#fe5545]"
+                >
+                  Jantri &amp; stamp duty calculator
+                  <span aria-hidden className="text-[#fe5545] transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="Guides by area" className="md:col-span-5">
