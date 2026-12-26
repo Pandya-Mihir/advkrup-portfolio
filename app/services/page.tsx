@@ -96,7 +96,7 @@ const stats = [
   { value: "500+", label: "Matters Resolved" },
 ];
 
-/** Every guide in the "Go deeper" index: the matter pages, then Dholera. */
+/** Every guide in the "Go deeper" index: the matter pages, then Dholera, then the jantri calculator. */
 const GUIDES = [
   ...SERVICE_PAGES.map((svc) => ({
     href: `/${svc.slug}`,
@@ -107,6 +107,11 @@ const GUIDES = [
     href: DHOLERA_PATH,
     name: "Dholera Plot Checks",
     heading: "Dholera TP scheme maps, village survey-number maps and SIR documents",
+  },
+  {
+    href: "/jantri-calculator",
+    name: "Jantri Calculator",
+    heading: "Gujarat jantri value, stamp duty and registration fee for your property",
   },
 ];
 
