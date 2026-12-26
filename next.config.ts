@@ -100,6 +100,14 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },
+      // The jantri calculator's data files (public/jantri/: the place index and
+      // one file per district) change only on a rebuild. Browsers and the CDN
+      // may keep them a day and serve a stale copy for a week while they
+      // revalidate, so a repeat visit loads no district file again.
+      {
+        source: "/jantri/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
 

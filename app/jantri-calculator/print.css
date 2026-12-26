@@ -1,0 +1,19 @@
+/*
+ * Print / save as PDF: only the working sheet (#jantri-sheet, which carries
+ * the credit line and disclaimer for print). Every element that neither holds
+ * the sheet nor sits inside it is dropped; the sheet's ancestors stay, so it
+ * prints in place without blank pages. Scoped to pages that have a sheet:
+ * Next.js keeps a route's stylesheet after client navigation.
+ */
+@media print {
+  body:has(#jantri-sheet) :not(:has(#jantri-sheet)):not(#jantri-sheet):not(#jantri-sheet *) {
+    display: none !important;
+  }
+  body:has(#jantri-sheet) :has(#jantri-sheet) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    min-height: 0 !important;
+  }
+}

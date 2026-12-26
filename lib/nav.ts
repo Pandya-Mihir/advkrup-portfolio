@@ -14,6 +14,7 @@ export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/dholera-tp-scheme-map", label: "Dholera Maps" },
+  { href: "/jantri-calculator", label: "Jantri Calculator" },
   { href: "/blog", label: "Journal" },
   { href: "/contact", label: "Contact" },
   { href: "/areas", label: "Areas" },

@@ -1,0 +1,9 @@
+{
+  "name": "jantri-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Builds the jantri rate data from GARVI's PDFs. Kept apart from the site's dependencies.",
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  }
+}

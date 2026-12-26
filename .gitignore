@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Jantri pipeline: raw GARVI PDFs, OCR output and tool binaries stay local
+/reference/jantri/
+/scripts/jantri/node_modules/
+/scripts/jantri/.ocr
